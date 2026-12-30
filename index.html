@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101510"><meta name="description" content="Concurso musical con Spotify: escucha, adivina y puntúa.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Music Quiz</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>SPOTIFY EDITION</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
+<main>
+<section id="setupView" class="view active">
+  <div class="hero"><p class="eyebrow">EL JUEGO DE LAS CANCIONES</p><h1>¿Cuánto sabes<br><em>de música?</em></h1><p class="muted">Escucha 30 segundos. Adivina artista, título y año.</p></div>
+  <div class="panel setup-panel">
+    <div class="section-title"><span class="step">01</span><div><h2>Tu playlist</h2><p>Elige una lista de Spotify o pega su enlace.</p></div></div>
+    <div class="field-row"><select id="playlistSelect"><option value="">Conecta Spotify para cargar tus listas</option></select><button id="loadPlaylistBtn" class="btn btn-secondary">Cargar enlace</button></div>
+    <input id="playlistUrl" class="input" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+    <div id="playlistInfo" class="hint">Todavía no hay ninguna playlist cargada.</div>
+    <div class="section-title space-top"><span class="step">02</span><div><h2>Modalidad</h2><p>Elige cómo vais a jugar.</p></div></div>
+    <div class="mode-grid"><button class="mode-card selected" data-mode="turns"><span class="mode-icon">♟</span><b>Por turnos</b><small>Un jugador por canción. Marcador automático.</small></button><button class="mode-card" data-mode="group"><span class="mode-icon">♬</span><b>Grupal</b><small>Todos juegan. Respuestas y puntos en papel.</small></button></div>
+    <div id="playersSetup"><div class="section-title space-top"><span class="step">03</span><div><h2>Participantes</h2><p>Añade los jugadores en el orden de turno.</p></div></div><div class="field-row"><input id="playerName" class="input" placeholder="Nombre del participante"><button id="addPlayerBtn" class="btn btn-secondary">Añadir</button></div><div id="playersList" class="chips"></div></div>
+    <div class="section-title space-top"><span class="step">04</span><div><h2>Puntuación</h2><p>Personaliza los puntos de cada categoría.</p></div></div>
+    <div class="score-config">
+      <label>Artista <input id="artistPts" type="number" min="0" step="0.5" value="2"></label>
+      <label>Título <input id="titlePts" type="number" min="0" step="0.5" value="3"></label>
+      <label>Año exacto <input id="yearPts" type="number" min="0" step="0.5" value="5"></label>
+      <label>1.ª sustracción <input id="yearFirst" type="number" min="0" step="0.5" value="2.5"></label>
+      <label>Sustracción sucesiva <input id="yearNext" type="number" min="0" step="0.5" value="1"></label>
+      <label>Bonus tres aciertos <input id="bonusPts" type="number" min="0" step="0.5" value="3"></label>
+    </div>
+    <button id="startBtn" class="btn btn-primary btn-large" disabled>Empezar partida <span>→</span></button>
+    <p class="fineprint">La reproducción requiere Spotify Premium, autorización y un navegador compatible. La playlist y sus canciones deben estar disponibles para tu cuenta.</p>
+  </div>
+</section>
+<section id="gameView" class="view">
+  <div class="game-head"><button id="backBtn" class="text-btn">← Configuración</button><span id="roundLabel" class="round-pill">CANCIÓN 01</span><span id="modeLabel" class="muted">POR TURNOS</span></div>
+  <div class="player-card">
+    <div class="vinyl"><div class="vinyl-center">♫</div></div>
+    <p class="eyebrow">ESCUCHA Y ADIVINA</p><h1 id="playerTurn">Tu turno</h1><div id="timer" class="timer">00:30</div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <p id="playState" class="play-state">La canción está oculta</p>
+    <button id="playBtn" class="btn btn-primary btn-large">▶ Reproducir 30 segundos</button>
+    <button id="revealBtn" class="btn btn-secondary btn-large" disabled>Revelar respuesta</button>
+    <p id="playerHint" class="fineprint">La respuesta se desbloqueará al terminar la escucha.</p>
+  </div>
+  <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Tu respuesta</h2><p>Introduce las tres respuestas antes de revelar.</p></div></div><label>Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label>Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año<input id="guessYear" class="input" type="number" placeholder="Ej. 1998"></label></div>
+  <div id="answerCard" class="panel answer-card hidden"><div class="answer-cover" id="answerCover">♫</div><div class="eyebrow">LA RESPUESTA ERA</div><h2 id="answerTitle">Título</h2><p id="answerArtist">Artista</p><p class="answer-year" id="answerYear">1998</p><div id="roundPoints" class="round-points"></div><button id="nextBtn" class="btn btn-primary btn-large">Siguiente canción →</button></div>
+  <div id="leaderboard" class="panel leaderboard hidden"><h2>Clasificación</h2><div id="leaderboardRows"></div></div>
+</section>
+<section id="finishView" class="view"><div class="hero"><p class="eyebrow">PARTIDA FINALIZADA</p><h1>¡Buen<br><em>concurso!</em></h1><p class="muted">Se han agotado las canciones de esta playlist.</p></div><div class="panel"><h2>Clasificación final</h2><div id="finalRows"></div><button id="newGameBtn" class="btn btn-primary btn-large">Nueva partida</button></div></section>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<footer>Hecho para jugar · La música se reproduce desde Spotify</footer>
+<script src="app.js"></script>
+</body></html>
