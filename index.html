@@ -7,15 +7,28 @@
   <title>Music Quiz</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>SPOTIFY EDITION</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
+<header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>MUSIC QUIZ</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
 <main>
 <section id="setupView" class="view active">
-  <div class="hero"><p class="eyebrow">EL JUEGO DE LAS CANCIONES</p><h1>¿Cuánto sabes<br><em>de música?</em></h1><p class="muted">Escucha 30 segundos. Adivina artista, título y año.</p></div>
+  <div class="hero"><p class="eyebrow">EL JUEGO DE LAS CANCIONES</p><h1>¿Cuánto sabes<br><em>de música?</em></h1><p class="muted">Elige cómo quieres jugar: con Spotify o sin conexión.</p></div>
+    <div class="section-title"><span class="step">01</span><div><h2>Origen de las canciones</h2><p>Esta elección determina cómo se juega y qué respuestas se puntúan.</p></div></div>
+    <div class="mode-grid source-grid"><button id="sourceOfflineBtn" class="mode-card selected" type="button"><span class="mode-icon">♫</span><b>Sin Spotify</b><small>Catálogo musical local. Sin audio. Solo hay que adivinar el año.</small></button><button id="sourceSpotifyBtn" class="mode-card" type="button"><span class="mode-icon">▶</span><b>Con Spotify</b><small>Tu playlist o canciones encontradas por filtros; fragmentos de 30 segundos y respuestas de artista, título y año.</small></button></div>
+    <p id="sourceDescription" class="hint">Sin Spotify: catálogo local, sin audio; se adivina únicamente el año.</p>
   <div class="panel setup-panel">
-    <div class="section-title"><span class="step">01</span><div><h2>Tu playlist</h2><p>Elige una lista de Spotify o pega su enlace.</p></div></div>
-    <div class="field-row"><select id="playlistSelect"><option value="">Conecta Spotify para cargar tus listas</option></select><button id="loadPlaylistBtn" class="btn btn-secondary">Cargar enlace</button></div>
-    <input id="playlistUrl" class="input" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
-    <div id="playlistInfo" class="hint">Todavía no hay ninguna playlist cargada.</div>
+    <div id="spotifySourcePanel" class="source-panel hidden">
+      <div class="section-title"><span class="step">Spotify</span><div><h2>Origen de las canciones</h2><p>Elige cómo quieres formar el repertorio de esta partida.</p></div></div>
+      <div class="mode-grid spotify-submodes">
+        <button id="spotifyPlaylistModeBtn" class="mode-card selected" type="button"><span class="mode-icon">♫</span><b>Mi playlist</b><small>Jugar con canciones de una lista de tu cuenta.</small></button>
+        <button id="spotifyFiltersModeBtn" class="mode-card" type="button"><span class="mode-icon">⌕</span><b>Selección por filtros</b><small>Buscar canciones en Spotify según tus criterios.</small></button>
+      </div>
+      <div id="spotifyPlaylistPanel" class="spotify-subpanel">
+        <div class="section-title space-top"><span class="step">A</span><div><h2>Tu playlist</h2><p>Selecciona una lista o pega su enlace.</p></div></div>
+        <div class="field-row"><select id="playlistSelect"><option value="">Conecta Spotify para cargar tus listas</option></select><button id="loadPlaylistBtn" class="btn btn-secondary">Cargar enlace</button></div>
+        <input id="playlistUrl" class="input" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
+        <div id="playlistInfo" class="hint">Todavía no hay ninguna playlist cargada.</div>
+      </div>
+      <div id="spotifyFiltersInfo" class="hint hidden">Se buscarán canciones en el catálogo de Spotify. Algunos filtros requieren metadatos complementarios y se aplican cuando están disponibles.</div>
+    </div>
     <div class="section-title space-top"><span class="step">02</span><div><h2>Modalidad</h2><p>Elige cómo vais a jugar.</p></div></div>
     <div class="mode-grid"><button class="mode-card selected" data-mode="turns"><span class="mode-icon">♟</span><b>Por turnos</b><small>Un participante por canción. Todos aparecen en el marcador.</small></button><button class="mode-card" data-mode="group"><span class="mode-icon">♬</span><b>Grupal</b><small>Todos responden y se evalúa individualmente a cada uno.</small></button></div>
     <div id="playersSetup"><div class="section-title space-top"><span class="step">03</span><div><h2>Participantes</h2><p>Añade a todos los jugadores. Se mostrarán en el marcador en ambas modalidades.</p></div></div><div class="field-row"><input id="playerName" class="input" placeholder="Nombre del participante"><button id="addPlayerBtn" class="btn btn-secondary">Añadir</button></div><div id="playersList" class="chips"></div><p id="participantCount" class="hint">0 participantes</p></div><p id="modeDescription" class="hint">Cada canción corresponde a una persona.</p>
@@ -28,20 +41,20 @@
       <label>Sustracción sucesiva <input id="yearNext" type="number" min="0" step="0.5" value="1"></label>
       <label>Bonus tres aciertos <input id="bonusPts" type="number" min="0" step="0.5" value="3"></label>
     </div>
-    <button id="startBtn" class="btn btn-primary btn-large" disabled>Empezar partida con Spotify <span>→</span></button>
-    <button id="demoBtn" class="btn btn-secondary btn-large">Probar modo demostración (sin Spotify)</button>
-    <p class="fineprint">Puedes probar toda la mecánica con canciones ficticias sin conectar Spotify. Para una partida real, carga una playlist y usa el botón superior.</p>
+    <button id="startBtn" class="btn btn-primary btn-large hidden" disabled>Empezar partida con Spotify <span>→</span></button>
+    <button id="offlineStartBtn" class="btn btn-primary btn-large">Empezar partida sin Spotify <span>→</span></button>
+    <button id="spotifyFilterStartBtn" class="btn btn-primary btn-large hidden">Buscar canciones y empezar <span>→</span></button>
 
     <div id="demoFilters" class="demo-filters">
-      <div class="section-title space-top"><span class="step">05</span><div><h2>Modo demo · Selección musical</h2><p>Elige qué tipo de canciones quieres que aparezcan. No necesitas Spotify.</p></div></div>
+      <div class="section-title space-top"><span class="step">05</span><div><h2>Filtros musicales</h2><p>Combina criterios para formar el repertorio de esta partida.</p></div></div>
       <div class="filter-block"><h3>Géneros musicales <small>Multiselección</small></h3><div id="genreFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Décadas <small>1950–2020 · Multiselección</small></h3><div id="decadeFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>País o continente <small>Multiselección</small></h3><div id="regionFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Idioma <small>Multiselección</small></h3><div id="languageFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Relevancia</h3><div class="relevance-options"><label><input type="radio" name="demoRelevance" value="hits" checked> Grandes éxitos</label><label><input type="radio" name="demoRelevance" value="any"> Cualquiera</label></div></div>
-      <div id="demoFilterSummary" class="filter-summary">Catálogo de demostración: canciones seleccionadas según tus filtros.</div>
+      <div id="demoFilterSummary" class="filter-summary">Las canciones coincidentes se mezclarán y no se repetirán.</div>
     </div>
-    <p class="fineprint">La reproducción requiere Spotify Premium, autorización y un navegador compatible. La playlist y sus canciones deben estar disponibles para tu cuenta.</p>
+    <p class="fineprint" id="sourceFineprint">Sin Spotify no se reproduce audio. La partida consiste en adivinar el año de publicación.</p>
   </div>
 </section>
 <section id="gameView" class="view">
@@ -55,14 +68,14 @@
     <button id="revealBtn" class="btn btn-secondary btn-large" disabled>Revelar respuesta</button>
     <p id="playerHint" class="fineprint">La respuesta se desbloqueará al terminar la escucha.</p>
   </div>
-  <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Tu respuesta</h2><p>Introduce las tres respuestas antes de revelar.</p></div></div><label>Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label>Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio para revelar)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div>
-  <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✓</span><div><h2>Evaluación de participantes</h2><p>Marca los aciertos de cada persona e introduce su año. Todos los años son obligatorios.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Confirmar puntuaciones</button></div>
+  <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Tu respuesta</h2><p id="answerFormHint">Introduce el año antes de revelar.</p></div></div><label>Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label>Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio para revelar)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div>
+  <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✓</span><div><h2>Evaluación de participantes</h2><p id="groupEvaluationHint">Introduce el año que ha respondido cada persona. Es obligatorio para todos.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Confirmar puntuaciones</button></div>
   <div id="answerCard" class="panel answer-card hidden"><div class="answer-cover" id="answerCover">♫</div><div class="eyebrow">LA RESPUESTA ERA</div><h2 id="answerTitle">Título</h2><p id="answerArtist">Artista</p><p class="answer-year" id="answerYear">1998</p><div id="roundPoints" class="round-points"></div><button id="nextBtn" class="btn btn-primary btn-large" disabled>Siguiente canción →</button></div>
   <div id="leaderboard" class="panel leaderboard hidden"><h2>Clasificación</h2><div id="leaderboardRows"></div></div>
 </section>
 <section id="finishView" class="view"><div class="hero"><p class="eyebrow">PARTIDA FINALIZADA</p><h1>¡Buen<br><em>concurso!</em></h1><p class="muted">Se han agotado las canciones de esta playlist.</p></div><div class="panel"><h2>Clasificación final</h2><div id="finalRows"></div><button id="newGameBtn" class="btn btn-primary btn-large">Nueva partida</button></div></section>
 </main>
 <div id="toast" class="toast" role="status"></div>
-<footer>Hecho para jugar · La música se reproduce desde Spotify</footer>
+<footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
 <script src="app.js"></script>
 </body></html>

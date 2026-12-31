@@ -1,1 +1,18 @@
-{"name":"Music Quiz – Spotify Edition","short_name":"Music Quiz","description":"Concurso musical conectado a Spotify","start_url":"./","scope":"./","display":"standalone","background_color":"#0d110e","theme_color":"#101510","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "MUSIC QUIZ",
+  "short_name": "MUSIC QUIZ",
+  "description": "Concurso musical conectado a Spotify",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d110e",
+  "theme_color": "#101510",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

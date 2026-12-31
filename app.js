@@ -1,7 +1,7 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
-let token=null,tokenExpiry=0,player=null,deviceId=null,playlists=[],tracks=[],deck=[],current=null,mode='turns',players=[],turn=0,round=0,scoreRows={},timerId=null,seconds=30,playing=false,revealed=false,settings={},groupEntries=[],demoMode=false;
+let token=null,tokenExpiry=0,player=null,deviceId=null,playlists=[],tracks=[],deck=[],current=null,mode='turns',sourceMode='offline',spotifySubmode='playlist',players=[],turn=0,round=0,scoreRows={},timerId=null,seconds=30,playing=false,revealed=false,settings={},groupEntries=[],demoMode=true;
 const showToast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)};
 function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0)}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -18,12 +18,49 @@ async function loadPlaylist(id){if(!id)throw Error('Selecciona una playlist o pe
 function initPlayer(){if(!window.Spotify)return;player=new Spotify.Player({name:'Music Quiz',getOAuthToken:cb=>cb(token),volume:.8});player.addListener('ready',({device_id})=>{deviceId=device_id;api('/me/player',{method:'PUT',body:JSON.stringify({device_ids:[deviceId],play:true})}).catch(()=>{});$('spotifyState').textContent='Spotify conectado';$('spotifyState').classList.add('ok')});player.addListener('not_ready',()=>showToast('El reproductor de Spotify se ha desconectado.'));player.addListener('initialization_error',e=>showToast(e.message));player.addListener('authentication_error',e=>showToast(e.message));player.addListener('account_error',e=>showToast(e.message));player.connect()}
 window.onSpotifyWebPlaybackSDKReady=()=>{if(token)initPlayer()};
 function getSettings(){return{artist:Number($('artistPts').value)||0,title:Number($('titlePts').value)||0,year:Number($('yearPts').value)||0,first:Number($('yearFirst').value)||0,next:Number($('yearNext').value)||0,bonus:Number($('bonusPts').value)||0}}
-function setMode(m){mode=m;document.querySelectorAll('.mode-card').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('modeDescription').textContent=m==='turns'?'Cada canción corresponde a una persona. Debe introducir artista, título y año antes de revelar.':'Todos responden cada canción. Tras revelar, se evalúa individualmente a cada participante.'}
+
+function setSourceMode(source){
+ sourceMode=source;
+ const offline=source==='offline';
+ $('sourceOfflineBtn').classList.toggle('selected',offline);
+ $('sourceSpotifyBtn').classList.toggle('selected',!offline);
+ $('spotifySourcePanel').classList.toggle('hidden',offline);
+ $('connectBtn').classList.toggle('hidden',offline);
+ $('spotifyState').classList.toggle('hidden',offline);
+ $('artistPts').disabled=offline;$('artistPts').closest('label').classList.toggle('hidden',offline);
+ $('titlePts').disabled=offline;$('titlePts').closest('label').classList.toggle('hidden',offline);
+ $('bonusPts').disabled=offline;$('bonusPts').closest('label').classList.toggle('hidden',offline);
+ $('answerFormHint').textContent=offline?'Introduce únicamente el año de publicación antes de revelar.':'Introduce artista, título y año antes de revelar.';
+ $('groupEvaluationHint').textContent=offline?'Introduce únicamente el año que ha respondido cada persona. Es obligatorio para todos.':'Marca los aciertos de artista y título e introduce el año de cada persona.';
+ $('sourceDescription').textContent=offline
+  ?'Sin Spotify: catálogo local, sin audio; se adivina únicamente el año.'
+  :'Con Spotify: puedes usar tu playlist o buscar canciones por filtros. Se reproducen 30 segundos y se adivinan artista, título y año.';
+ const hitLabel=document.querySelector('input[name="demoRelevance"][value="hits"]')?.parentElement;
+ if(hitLabel)hitLabel.lastChild.textContent=offline?' Grandes éxitos':' Grandes éxitos (popularidad ≥65)';
+ $('sourceFineprint').textContent=offline
+  ?'Sin Spotify no se reproduce audio. Artista y título se muestran como pista; solo se puntúa el año.'
+  :'La reproducción requiere Spotify Premium, autorización y un navegador compatible. La búsqueda por filtros usa los criterios disponibles en Spotify y metadatos complementarios.';
+ $('offlineStartBtn').classList.toggle('hidden',!offline);
+ $('startBtn').classList.toggle('hidden',offline||spotifySubmode!=='playlist');
+ $('spotifyFilterStartBtn').classList.toggle('hidden',offline||spotifySubmode!=='filters');
+ $('demoFilters').classList.toggle('hidden',!offline&&spotifySubmode!=='filters');
+ $('spotifyPlaylistPanel').classList.toggle('hidden',offline||spotifySubmode!=='playlist');
+ $('spotifyFiltersInfo').classList.toggle('hidden',offline||spotifySubmode!=='filters');
+ updateDemoFilterSummary();
+}
+function setSpotifySubmode(submode){
+ spotifySubmode=submode;
+ $('spotifyPlaylistModeBtn').classList.toggle('selected',submode==='playlist');
+ $('spotifyFiltersModeBtn').classList.toggle('selected',submode==='filters');
+ setSourceMode('spotify');
+}
+
+function setMode(m){mode=m;document.querySelectorAll('.mode-card').forEach(b=>b.classList.toggle('selected',b.dataset.mode===m));$('modeDescription').textContent=m==='turns'?(sourceMode==='offline'?'Cada canción corresponde a una persona. Solo debe introducir el año.':'Cada canción corresponde a una persona. Debe introducir artista, título y año.'):(sourceMode==='offline'?'Todos responden el año y se evalúa individualmente.':'Todos responden artista, título y año y se evalúa individualmente.')}
 function renderPlayers(){$('playersList').innerHTML=players.map((p,i)=>`<span class="chip">${esc(p)} <button type="button" data-remove="${i}" aria-label="Eliminar">×</button></span>`).join('');$('playersList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{players.splice(+b.dataset.remove,1);renderPlayers()});$('participantCount').textContent=`${players.length} participante${players.length===1?'':'s'}`}
 function addPlayer(){const n=$('playerName').value.trim();if(!n)return showToast('Escribe un nombre.');if(players.some(p=>p.toLocaleLowerCase()===n.toLocaleLowerCase()))return showToast('Ese participante ya está añadido.');players.push(n);$('playerName').value='';renderPlayers()}
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
-function prepareGame(sourceTracks,isDemo){if(players.length<2)return showToast('Añade al menos dos participantes.');demoMode=isDemo;settings=getSettings();deck=shuffle(sourceTracks);round=0;turn=0;scoreRows={};players.forEach(p=>scoreRows[p]={total:0,artist:0,title:0,year:0,bonus:0});$('modeLabel').textContent=(mode==='turns'?'POR TURNOS':'MODO GRUPAL')+(demoMode?' · DEMO':'');$('leaderboard').classList.remove('hidden');view('gameView');nextTrack()}
-function startGame(){if(!tracks.length)return showToast('Carga primero una playlist.');prepareGame(tracks,false)}
+function prepareGame(sourceTracks,isDemo){if(players.length<2)return showToast('Añade al menos dos participantes.');demoMode=isDemo;sourceMode=isDemo?'offline':'spotify';settings=getSettings();deck=shuffle(sourceTracks);round=0;turn=0;scoreRows={};players.forEach(p=>scoreRows[p]={total:0,artist:0,title:0,year:0,bonus:0});$('modeLabel').textContent=(mode==='turns'?'POR TURNOS':'MODO GRUPAL')+(demoMode?' · SIN SPOTIFY':' · SPOTIFY');$('leaderboard').classList.remove('hidden');view('gameView');nextTrack()}
+function startGame(){if(sourceMode!=='spotify'||spotifySubmode!=='playlist')return showToast('Selecciona Con Spotify → Mi playlist.');if(!tracks.length)return showToast('Carga primero una playlist.');prepareGame(tracks,false)}
 const DEMO_GENRES=['Pop','Rock','Pop rock','Rock alternativo','Indie','Disco / Funk','Soul / R&B','Hip hop / Rap','Electrónica','Reggae / Ska','Punk / Metal','Jazz / Blues','Flamenco','Música latina','Cantautor','Folk / Country','Clásica / Bandas sonoras'];
 const DEMO_DECADES=['1950','1960','1970','1980','1990','2000','2010','2020'];
 const DEMO_REGIONS=['España','EEUU','Gran Bretaña','Italia','Europa','Latinoamérica','Internacional'];
@@ -125,25 +162,100 @@ function filterDemoCatalog(){
  const genres=selectedFilters('genreFilters'),decades=selectedFilters('decadeFilters'),regions=selectedFilters('regionFilters'),languages=selectedFilters('languageFilters'),hits=document.querySelector('input[name="demoRelevance"]:checked')?.value==='hits';
  return DEMO_CATALOG.filter(t=>(!genres.length||t.genres.some(g=>genres.includes(g)))&&(!decades.length||decades.includes(String(Math.floor(t.year/10)*10)))&&(!regions.length||t.regions.some(r=>regions.includes(r)))&&(!languages.length||languages.includes(t.language))&&(!hits||t.hit)).map((t,i)=>({...t,id:'demo-'+i,uri:null,image:'',url:''}));
 }
-function updateDemoFilterSummary(){const list=filterDemoCatalog();$('demoFilterSummary').textContent=`${list.length} canciones disponibles con estos filtros. Se elegirán al azar y sin repetir.`}
+function updateDemoFilterSummary(){
+ const list=filterDemoCatalog();
+ if(sourceMode==='offline')$('demoFilterSummary').textContent=`${list.length} canciones disponibles en el catálogo local con estos filtros. Se elegirán al azar y sin repetir.`;
+ else $('demoFilterSummary').textContent='Los filtros se aplicarán a una búsqueda en Spotify. Género y década se consultan en Spotify; procedencia e idioma se filtran cuando hay metadatos fiables. «Grandes éxitos» se aproxima mediante popularidad.';
+}
+const SPOTIFY_GENRE_MAP={
+ 'Pop':'pop','Rock':'rock','Pop rock':'pop-rock','Rock alternativo':'alternative',
+ 'Indie':'indie','Disco / Funk':'disco','Soul / R&B':'soul','Hip hop / Rap':'hip-hop',
+ 'Electrónica':'electronic','Reggae / Ska':'reggae','Punk / Metal':'metal',
+ 'Jazz / Blues':'jazz','Flamenco':'flamenco','Música latina':'latin',
+ 'Cantautor':'singer-songwriter','Folk / Country':'folk','Clásica / Bandas sonoras':'classical'
+};
+function localArtistMetadata(){
+ const map={};
+ DEMO_CATALOG.forEach(t=>{const key=norm(t.artist);if(!map[key])map[key]={regions:t.regions,language:t.language}});
+ return map;
+}
+async function searchSpotifyByFilters(){
+ if(!token)throw Error('Conecta primero tu cuenta de Spotify.');
+ const genres=selectedFilters('genreFilters'),decades=selectedFilters('decadeFilters'),regions=selectedFilters('regionFilters'),languages=selectedFilters('languageFilters');
+ const relevance=document.querySelector('input[name="demoRelevance"]:checked')?.value||'hits';
+ const genreTerms=genres.length?genres.map(g=>SPOTIFY_GENRE_MAP[g]).filter(Boolean):[null];
+ const decadeTerms=decades.length?decades:[null];
+ const jobs=[];
+ for(const genre of genreTerms)for(const decade of decadeTerms){
+   const yearRange=decade?`${decade}-${Number(decade)+9}`:'1950-2029';
+   const q=[genre?`genre:${genre}`:'',`year:${yearRange}`].filter(Boolean).join(' ');
+   jobs.push(q);
+ }
+ if(!jobs.length)jobs.push('year:1950-2029');
+ const limited=jobs.slice(0,24);
+ if(jobs.length>limited.length)showToast('Hay muchos filtros seleccionados: se consultará una muestra de combinaciones.');
+ $('demoFilterSummary').textContent=`Buscando en Spotify (${limited.length} consultas)…`;
+ const results=new Map();
+ for(let i=0;i<limited.length;i+=3){
+   const batch=limited.slice(i,i+3);
+   const found=await Promise.all(batch.map(async q=>{
+     const url='/search?'+new URLSearchParams({q,type:'track',limit:'10',market:'ES'});
+     return api(url);
+   }));
+   found.forEach(data=>(data.tracks?.items||[]).forEach(t=>{
+     if(!t?.uri||t.is_local)return;
+     const year=Number((t.album?.release_date||'').slice(0,4));
+     if(!year||year<1950||year>2029)return;
+     results.set(t.id||t.uri,t);
+   }));
+ }
+ const metadata=localArtistMetadata();
+ let found=[...results.values()].map(t=>{
+   const artist=(t.artists||[]).map(a=>a.name).join(', ');
+   const meta=metadata[norm((t.artists||[])[0]?.name||'')]||null;
+   return {id:t.id,uri:t.uri,title:t.name,artist,year:Number((t.album?.release_date||'').slice(0,4))||null,
+     album:t.album?.name,image:t.album?.images?.[0]?.url||'',url:t.external_urls?.spotify||'',
+     popularity:Number(t.popularity)||0,regions:meta?.regions||[],language:meta?.language||null};
+ });
+ if(regions.length)found=found.filter(t=>t.regions.some(r=>regions.includes(r)));
+ if(languages.length)found=found.filter(t=>t.language&&languages.includes(t.language));
+ if(relevance==='hits')found=found.filter(t=>t.popularity>=65);
+ found=shuffle(found);
+ $('demoFilterSummary').textContent=`${found.length} canciones encontradas en Spotify tras aplicar los filtros.`;
+ if(regions.length||languages.length)$('demoFilterSummary').textContent+=` Procedencia e idioma solo se pueden verificar para artistas con metadatos complementarios (${found.length} resultados).`;
+ return found;
+}
 
-function startDemoGame(){const demoTracks=filterDemoCatalog();if(!demoTracks.length){showToast('No hay canciones que coincidan. Amplía o limpia algún filtro.');return}if(demoTracks.length<players.length&&mode==='turns')showToast(`Solo hay ${demoTracks.length} canciones para ${players.length} participantes.`);prepareGame(demoTracks,true)}
+function startOfflineGame(){const offlineTracks=filterDemoCatalog();if(!offlineTracks.length){showToast('No hay canciones que coincidan. Amplía o limpia algún filtro.');return}if(offlineTracks.length<players.length&&mode==='turns')showToast(`Hay ${offlineTracks.length} canciones para ${players.length} participantes; la partida terminará cuando se agoten.`);prepareGame(offlineTracks,true)}
+async function startSpotifyFilterGame(){
+ if(players.length<2)return showToast('Añade al menos dos participantes.');
+ try{
+  $('spotifyFilterStartBtn').disabled=true;$('spotifyFilterStartBtn').textContent='Buscando canciones…';
+  const results=await searchSpotifyByFilters();
+  if(!results.length)throw Error('No se encontraron canciones con esos filtros. Prueba a ampliar géneros o décadas, o selecciona «Cualquiera».');
+  if(!deviceId)showToast('Canciones encontradas. Si la reproducción no arranca, activa el reproductor Spotify y vuelve a intentarlo.');
+  tracks=results;prepareGame(results,false);
+ }catch(e){showToast(e.message)}
+ finally{$('spotifyFilterStartBtn').disabled=false;$('spotifyFilterStartBtn').innerHTML='Buscar canciones y empezar <span>→</span>'}
+}
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-async function nextTrack(){stopTimer();if(!deck.length){finish();return}current=deck.pop();round++;seconds=30;playing=false;revealed=false;$('roundLabel').textContent='CANCIÓN '+String(round).padStart(2,'0');$('timer').textContent='00:30';$('progressBar').style.width='0%';$('playState').textContent='Preparada para reproducir';$('playBtn').disabled=false;$('playBtn').textContent=demoMode?'▶ Iniciar fragmento simulado (30 s)':'▶ Reproducir 30 segundos';$('revealBtn').disabled=true;$('revealBtn').textContent='Revelar respuesta';$('answerForm').classList.toggle('hidden',mode!=='turns');$('groupEvaluation').classList.add('hidden');$('answerCard').classList.add('hidden');$('nextBtn').disabled=true;$('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';$('playerTurn').textContent=mode==='turns'?players[turn%players.length]:'Todos los participantes';$('playerHint').textContent=mode==='turns'?'Introduce artista, título y año antes de revelar.':'Todos anotan sus respuestas. Después de revelar evaluaremos a cada participante.';document.querySelector('.vinyl').classList.remove('playing');$('leaderboardRows').innerHTML=leaderboardHTML()}
+async function nextTrack(){stopTimer();if(!deck.length){finish();return}current=deck.pop();round++;seconds=demoMode?0:30;playing=false;revealed=false;$('roundLabel').textContent='CANCIÓN '+String(round).padStart(2,'0');$('timer').textContent=demoMode?'—':'00:30';$('progressBar').style.width='0%';$('playState').textContent=demoMode?'Sin audio: introduce el año y revela la respuesta cuando queráis.':'Preparada para reproducir';$('playBtn').classList.toggle('hidden',demoMode);$('timer').classList.toggle('hidden',demoMode);document.querySelector('.progress').classList.toggle('hidden',demoMode);document.querySelector('.vinyl').classList.toggle('hidden',demoMode);$('playBtn').disabled=false;$('playBtn').textContent='▶ Reproducir 30 segundos';$('revealBtn').disabled=!demoMode;$('revealBtn').textContent='Revelar respuesta';$('answerForm').classList.toggle('hidden',mode!=='turns');$('guessArtist').closest('label').classList.toggle('hidden',demoMode);$('guessTitle').closest('label').classList.toggle('hidden',demoMode);$('groupEvaluation').classList.add('hidden');$('answerCard').classList.toggle('hidden',!demoMode);if(demoMode){$('answerCard').querySelector('.eyebrow').textContent='ADIVINA EL AÑO DE PUBLICACIÓN';$('answerTitle').textContent=current.title;$('answerArtist').textContent=current.artist;$('answerYear').textContent='????';$('roundPoints').innerHTML='';}$('nextBtn').disabled=true;$('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';$('playerTurn').textContent=mode==='turns'?players[turn%players.length]:'Todos los participantes';$('playerHint').textContent=mode==='turns'?(demoMode?'Introduce únicamente el año antes de revelar.':'Introduce artista, título y año antes de revelar.'):(demoMode?'Todos anotan el año. Después de revelar lo introduciremos para cada participante.':'Todos anotan sus respuestas. Después de revelar evaluaremos a cada participante.');document.querySelector('.vinyl').classList.remove('playing');$('leaderboardRows').innerHTML=leaderboardHTML()}
 async function play30(){if(demoMode){playing=true;$('playBtn').disabled=true;$('playState').textContent='Simulando escucha… (sin audio)';document.querySelector('.vinyl').classList.add('playing');const start=Date.now();timerId=setInterval(()=>{const elapsed=Math.floor((Date.now()-start)/1000);seconds=Math.max(0,30-elapsed);$('timer').textContent=`00:${String(seconds).padStart(2,'0')}`;$('progressBar').style.width=(Math.min(30,elapsed)/30*100)+'%';if(seconds<=0){stopTimer();playing=false;$('playState').textContent='Fragmento simulado terminado · respuesta oculta';$('revealBtn').disabled=false;document.querySelector('.vinyl').classList.remove('playing')}},200);return}if(!deviceId){showToast('Conecta Spotify y activa el reproductor antes de jugar.');return}try{await player.activateElement();await api('/me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({uris:[current.uri],position_ms:0})});playing=true;$('playBtn').disabled=true;$('playState').textContent='Reproduciendo…';document.querySelector('.vinyl').classList.add('playing');const start=Date.now();timerId=setInterval(async()=>{const elapsed=Math.floor((Date.now()-start)/1000);seconds=Math.max(0,30-elapsed);$('timer').textContent=`00:${String(seconds).padStart(2,'0')}`;$('progressBar').style.width=(Math.min(30,elapsed)/30*100)+'%';if(seconds<=0){stopTimer();await pausePlayback();$('playState').textContent='Fragmento terminado · respuesta oculta';$('revealBtn').disabled=false;document.querySelector('.vinyl').classList.remove('playing')}},200)}catch(e){showToast(e.message)}}
 async function pausePlayback(){try{if(player)await player.pause();else await api('/me/player/pause',{method:'PUT'})}catch(e){console.warn(e)}playing=false}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function yearScore(guess){const n=Number(guess);if(!Number.isInteger(n)||!current.year)return 0;const d=Math.abs(n-current.year);if(d===0)return settings.year;if(d===1)return settings.year-settings.first;return settings.year-settings.first-(d-1)*settings.next}
-function reveal(){if(revealed)return;if(playing||seconds>0){showToast('Espera a que terminen los 30 segundos.');return}if(mode==='turns'&&!String($('guessYear').value).trim()){showToast('Debes introducir el año antes de revelar.');$('guessYear').focus();return}revealed=true;$('answerTitle').textContent=current.title;$('answerArtist').textContent=current.artist;$('answerYear').textContent=current.year?current.year:'Año no disponible';$('answerCover').style.backgroundImage=current.image?`url("${current.image}")`:'';$('answerCover').textContent=current.image?'':'♫';$('answerCard').classList.remove('hidden');$('revealBtn').disabled=true;$('revealBtn').textContent='Respuesta revelada';if(mode==='turns'){scoreTurn();$('nextBtn').disabled=false}else{renderGroupEvaluation()}$('nextBtn').textContent=deck.length?`Siguiente canción (${deck.length} restantes) →`:'Ver clasificación final →'}
-function scoreTurn(){const p=players[turn%players.length],a=norm($('guessArtist').value)===norm(current.artist),t=norm($('guessTitle').value)===norm(current.title),yp=yearScore($('guessYear').value),yExact=Number($('guessYear').value)===current.year&&!!current.year,bonus=a&&t&&yExact?settings.bonus:0,ptsA=a?settings.artist:0,ptsT=t?settings.title:0,total=ptsA+ptsT+yp+bonus;const s=scoreRows[p];s.artist+=ptsA;s.title+=ptsT;s.year+=yp;s.bonus+=bonus;s.total+=total;$('roundPoints').innerHTML=`<div class="point-line"><span>Artista ${a?'✓':'✗'}</span><b>${ptsA>=0?'+':''}${ptsA}</b></div><div class="point-line"><span>Título ${t?'✓':'✗'}</span><b>${ptsT>=0?'+':''}${ptsT}</b></div><div class="point-line"><span>Año (${esc($('guessYear').value)})</span><b>${yp>=0?'+':''}${yp}</b></div><div class="point-line"><span>Bonus tres aciertos</span><b>+${bonus}</b></div><div class="point-line total"><span>Total de la ronda</span><b>${total>=0?'+':''}${total}</b></div>`;renderLeaderboard()}
-function renderGroupEvaluation(){groupEntries=players.map(()=>({artist:false,title:false,year:''}));$('groupEvaluationRows').innerHTML=players.map((p,i)=>`<div class="participant-score-card" data-participant="${i}"><div class="participant-score-head"><b>${esc(p)}</b><span class="muted">Evaluación individual</span></div><label class="checkline"><input type="checkbox" data-kind="artist" data-index="${i}"> Ha acertado el artista (+${settings.artist})</label><label class="checkline"><input type="checkbox" data-kind="title" data-index="${i}"> Ha acertado el título (+${settings.title})</label><label class="year-entry">Año que ha respondido (obligatorio)<input class="input" type="number" inputmode="numeric" placeholder="Ej. 1998" data-kind="year" data-index="${i}"></label><div class="preview-points" id="preview-${i}">Puntuación de esta canción: pendiente</div></div>`).join('');$('groupEvaluationRows').querySelectorAll('input').forEach(el=>el.addEventListener('input',updateGroupPreview));$('groupEvaluation').classList.remove('hidden');$('confirmGroupBtn').disabled=true;updateGroupPreview()}
+function reveal(){if(revealed)return;if(playing||seconds>0){showToast('Espera a que terminen los 30 segundos.');return}if(mode==='turns'&&!String($('guessYear').value).trim()){showToast('Debes introducir el año antes de revelar.');$('guessYear').focus();return}revealed=true;$('answerCard').querySelector('.eyebrow').textContent='LA RESPUESTA ERA';$('answerTitle').textContent=current.title;$('answerArtist').textContent=current.artist;$('answerYear').textContent=current.year?current.year:'Año no disponible';$('answerCover').style.backgroundImage=current.image?`url("${current.image}")`:'';$('answerCover').textContent=current.image?'':'♫';$('answerCard').classList.remove('hidden');$('revealBtn').disabled=true;$('revealBtn').textContent='Respuesta revelada';if(mode==='turns'){scoreTurn();$('nextBtn').disabled=false}else{renderGroupEvaluation()}$('nextBtn').textContent=deck.length?`Siguiente canción (${deck.length} restantes) →`:'Ver clasificación final →'}
+function scoreTurn(){const p=players[turn%players.length],yp=yearScore($('guessYear').value),offline=demoMode;const a=!offline&&norm($('guessArtist').value)===norm(current.artist),t=!offline&&norm($('guessTitle').value)===norm(current.title),yExact=Number($('guessYear').value)===current.year&&!!current.year,bonus=!offline&&a&&t&&yExact?settings.bonus:0,ptsA=!offline&&a?settings.artist:0,ptsT=!offline&&t?settings.title:0,total=ptsA+ptsT+yp+bonus;const s=scoreRows[p];s.artist+=ptsA;s.title+=ptsT;s.year+=yp;s.bonus+=bonus;s.total+=total;$('roundPoints').innerHTML=(offline?'':`<div class="point-line"><span>Artista ${a?'✓':'✗'}</span><b>${ptsA>=0?'+':''}${ptsA}</b></div><div class="point-line"><span>Título ${t?'✓':'✗'}</span><b>${ptsT>=0?'+':''}${ptsT}</b></div>`)+`<div class="point-line"><span>Año (${esc($('guessYear').value)})</span><b>${yp>=0?'+':''}${yp}</b></div>`+(offline?'':`<div class="point-line"><span>Bonus tres aciertos</span><b>+${bonus}</b></div>`)+`<div class="point-line total"><span>Total de la ronda</span><b>${total>=0?'+':''}${total}</b></div>`;renderLeaderboard()}
+function renderGroupEvaluation(){groupEntries=players.map(()=>({artist:false,title:false,year:''}));$('groupEvaluationRows').innerHTML=players.map((p,i)=>`<div class="participant-score-card" data-participant="${i}"><div class="participant-score-head"><b>${esc(p)}</b><span class="muted">Evaluación individual</span></div><label class="checkline ${demoMode?'hidden':''}"><input type="checkbox" data-kind="artist" data-index="${i}"> Ha acertado el artista (+${settings.artist})</label><label class="checkline ${demoMode?'hidden':''}"><input type="checkbox" data-kind="title" data-index="${i}"> Ha acertado el título (+${settings.title})</label><label class="year-entry">Año que ha respondido (obligatorio)<input class="input" type="number" inputmode="numeric" placeholder="Ej. 1998" data-kind="year" data-index="${i}"></label><div class="preview-points" id="preview-${i}">Puntuación de esta canción: pendiente</div></div>`).join('');$('groupEvaluationRows').querySelectorAll('input').forEach(el=>el.addEventListener('input',updateGroupPreview));$('groupEvaluation').classList.remove('hidden');$('confirmGroupBtn').disabled=true;updateGroupPreview()}
 function updateGroupPreview(){let complete=true;players.forEach((p,i)=>{const a=$(`groupEvaluationRows`).querySelector(`[data-kind="artist"][data-index="${i}"]`).checked,t=$(`groupEvaluationRows`).querySelector(`[data-kind="title"][data-index="${i}"]`).checked,y=$(`groupEvaluationRows`).querySelector(`[data-kind="year"][data-index="${i}"]`).value;groupEntries[i]={artist:a,title:t,year:y};if(!String(y).trim())complete=false;const pts=String(y).trim()?calcGroupEntry(groupEntries[i]):null;$(`preview-${i}`).textContent=pts===null?'Puntuación de esta canción: pendiente':`Puntuación de esta canción: ${pts} puntos`});$('confirmGroupBtn').disabled=!complete;$('groupValidation').textContent=complete?'Todos los años están introducidos. Ya puedes confirmar.':'Debes introducir el año de todos los participantes para continuar.'}
-function calcGroupEntry(e){const a=e.artist,t=e.title,y=Number(e.year),yp=yearScore(y),exact=y===current.year&&!!current.year;return(a?settings.artist:0)+(t?settings.title:0)+yp+(a&&t&&exact?settings.bonus:0)}
-function confirmGroup(){if(groupEntries.some(e=>!String(e.year).trim()))return showToast('Introduce el año de todos los participantes.');players.forEach((p,i)=>{const e=groupEntries[i],a=e.artist,t=e.title,y=Number(e.year),yp=yearScore(y),bonus=a&&t&&y===current.year&&!!current.year?settings.bonus:0,s=scoreRows[p],pa=a?settings.artist:0,pt=t?settings.title:0;s.artist+=pa;s.title+=pt;s.year+=yp;s.bonus+=bonus;s.total+=pa+pt+yp+bonus});$('roundPoints').innerHTML='<b>Puntuaciones de la ronda registradas para todos.</b>';renderLeaderboard();$('confirmGroupBtn').disabled=true;$('nextBtn').disabled=false;$('groupValidation').textContent='Puntuaciones guardadas. Puedes pasar a la siguiente canción.';$('nextBtn').disabled=false}
+function calcGroupEntry(e){const a=!demoMode&&e.artist,t=!demoMode&&e.title,y=Number(e.year),yp=yearScore(y),exact=y===current.year&&!!current.year;return(demoMode?0:(a?settings.artist:0)+(t?settings.title:0)+ (a&&t&&exact?settings.bonus:0))+yp}
+function confirmGroup(){if(groupEntries.some(e=>!String(e.year).trim()))return showToast('Introduce el año de todos los participantes.');players.forEach((p,i)=>{const e=groupEntries[i],a=!demoMode&&e.artist,t=!demoMode&&e.title,y=Number(e.year),yp=yearScore(y),bonus=!demoMode&&a&&t&&y===current.year&&!!current.year?settings.bonus:0,s=scoreRows[p],pa=a?settings.artist:0,pt=t?settings.title:0;s.artist+=pa;s.title+=pt;s.year+=yp;s.bonus+=bonus;s.total+=pa+pt+yp+bonus});$('roundPoints').innerHTML='<b>Puntuaciones de la ronda registradas para todos.</b>';renderLeaderboard();$('confirmGroupBtn').disabled=true;$('nextBtn').disabled=false;$('groupValidation').textContent='Puntuaciones guardadas. Puedes pasar a la siguiente canción.';$('nextBtn').disabled=false}
 function leaderboardHTML(){return Object.entries(scoreRows).sort((a,b)=>b[1].total-a[1].total).map(([name,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(name)}</span><span class="leader-score">${s.total} pts</span></div>`).join('')}
 function renderLeaderboard(){$('leaderboardRows').innerHTML=leaderboardHTML()}
 function finish(){view('finishView');const sorted=Object.entries(scoreRows).sort((a,b)=>b[1].total-a[1].total);$('finalRows').innerHTML=sorted.map(([n,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(n)}</span><b>${s.total} pts</b></div>`).join('')}
 renderDemoFilters();
-$('connectBtn').onclick=connect;$('addPlayerBtn').onclick=addPlayer;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});document.querySelectorAll('.mode-card').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('playlistSelect').onchange=()=>{const p=playlists.find(p=>p.id===$('playlistSelect').value);if(p)$('playlistUrl').value='https://open.spotify.com/playlist/'+p.id};$('loadPlaylistBtn').onclick=async()=>{try{const id=playlistId($('playlistUrl').value||$('playlistSelect').value);await loadPlaylist(id)}catch(e){showToast(e.message);$('playlistInfo').textContent=e.message}};$('startBtn').onclick=startGame;$('demoBtn').onclick=startDemoGame;$('playBtn').onclick=play30;$('revealBtn').onclick=reveal;$('confirmGroupBtn').onclick=confirmGroup;$('nextBtn').onclick=async()=>{if(!revealed)return;if(mode==='group'&&!$('confirmGroupBtn').disabled)return;turn++;await nextTrack()};$('backBtn').onclick=()=>{stopTimer();pausePlayback();view('setupView')};$('newGameBtn').onclick=()=>{view('setupView')};
+$('sourceOfflineBtn').onclick=()=>setSourceMode('offline');$('sourceSpotifyBtn').onclick=()=>setSourceMode('spotify');$('spotifyPlaylistModeBtn').onclick=()=>setSpotifySubmode('playlist');$('spotifyFiltersModeBtn').onclick=()=>setSpotifySubmode('filters');$('offlineStartBtn').onclick=startOfflineGame;$('spotifyFilterStartBtn').onclick=startSpotifyFilterGame;
+$('connectBtn').onclick=connect;$('addPlayerBtn').onclick=addPlayer;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});document.querySelectorAll('.mode-card[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('playlistSelect').onchange=()=>{const p=playlists.find(p=>p.id===$('playlistSelect').value);if(p)$('playlistUrl').value='https://open.spotify.com/playlist/'+p.id};$('loadPlaylistBtn').onclick=async()=>{try{const id=playlistId($('playlistUrl').value||$('playlistSelect').value);await loadPlaylist(id)}catch(e){showToast(e.message);$('playlistInfo').textContent=e.message}};$('startBtn').onclick=startGame;$('playBtn').onclick=play30;$('revealBtn').onclick=reveal;$('confirmGroupBtn').onclick=confirmGroup;$('nextBtn').onclick=async()=>{if(!revealed)return;if(mode==='group'&&!$('confirmGroupBtn').disabled)return;turn++;await nextTrack()};$('backBtn').onclick=()=>{stopTimer();pausePlayback();view('setupView')};$('newGameBtn').onclick=()=>{view('setupView')};
 (async()=>{try{const q=new URLSearchParams(location.search);if(q.has('error'))throw Error('Spotify no ha autorizado la conexión.');if(q.has('code'))await exchangeCode();token=sessionStorage.getItem('mq_token')||token;tokenExpiry=Number(sessionStorage.getItem('mq_expiry'))||tokenExpiry;if(token&&Date.now()<tokenExpiry){$('spotifyState').textContent='Conectando…';$('connectBtn').textContent='Spotify conectado';const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.body.appendChild(s);await loadPlaylists().catch(e=>showToast(e.message));$('spotifyState').textContent='Cuenta autorizada';$('spotifyState').classList.add('ok')}}catch(e){showToast(e.message)}})();
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+setSourceMode('offline');
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
