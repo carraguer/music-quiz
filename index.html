@@ -52,26 +52,36 @@
       <div class="filter-block"><h3>País o continente <small>Multiselección</small></h3><div id="regionFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Idioma <small>Multiselección</small></h3><div id="languageFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Relevancia</h3><div class="relevance-options"><label><input type="radio" name="demoRelevance" value="hits" checked> Grandes éxitos</label><label><input type="radio" name="demoRelevance" value="any"> Cualquiera</label></div></div>
-      <div id="demoFilterSummary" class="filter-summary">Las canciones coincidentes se mezclarán y no se repetirán.</div>
+      <div class="catalog-targets">
+        <h3>Tamaño mínimo del repertorio</h3>
+        <div class="target-grid">
+          <label>Modalidad grupal · N<input id="groupMinSongs" type="number" min="1" max="500" value="30"></label>
+          <label>Modalidad por turnos · M por jugador<input id="songsPerPlayer" type="number" min="1" max="100" value="10"></label>
+        </div>
+        <p class="fineprint">Se exigirá N canciones en grupal o participantes × M en modalidad por turnos.</p>
+      </div>
+      <div class="catalog-tools"><button id="exportCatalogBtn" class="btn btn-secondary" type="button">Exportar catálogo local</button></div><div id="demoFilterSummary" class="filter-summary">Las canciones coincidentes se mezclarán y no se repetirán.</div>
     </div>
     <p class="fineprint" id="sourceFineprint">Sin Spotify no se reproduce audio. La partida consiste en adivinar el año de publicación.</p>
   </div>
 </section>
-<section id="gameView" class="view">
-  <div class="game-head"><button id="backBtn" class="text-btn">← Configuración</button><span id="roundLabel" class="round-pill">CANCIÓN 01</span><span id="modeLabel" class="muted">POR TURNOS</span></div>
-  <div class="player-card">
-    <div class="vinyl"><div class="vinyl-center">♫</div></div>
-    <p class="eyebrow">ESCUCHA Y ADIVINA</p><h1 id="playerTurn">Tu turno</h1><div id="timer" class="timer">00:30</div>
-    <div class="progress"><span id="progressBar"></span></div>
-    <p id="playState" class="play-state">La canción está oculta</p>
-    <button id="playBtn" class="btn btn-primary btn-large">▶ Reproducir 30 segundos</button>
-    <button id="revealBtn" class="btn btn-secondary btn-large" disabled>Revelar respuesta</button>
-    <p id="playerHint" class="fineprint">La respuesta se desbloqueará al terminar la escucha.</p>
+<section id="gameView" class="view game-view">
+  <div class="game-head"><button id="backBtn" class="text-btn">← Salir</button><span id="roundLabel" class="round-pill">CANCIÓN 01</span><span id="modeLabel" class="muted">POR TURNOS</span></div>
+  <div class="game-stage">
+    <div class="player-card" id="songPanel">
+      <div class="vinyl"><div class="vinyl-center">♫</div></div>
+      <p class="eyebrow">ESCUCHA Y ADIVINA</p><h1 id="playerTurn">Tu turno</h1><div id="timer" class="timer">00:30</div>
+      <div class="progress"><span id="progressBar"></span></div>
+      <p id="playState" class="play-state">La canción está oculta</p>
+      <button id="playBtn" class="btn btn-primary btn-large">▶ Reproducir 30 segundos</button>
+    </div>
+    <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Tu respuesta</h2><p id="answerFormHint">Introduce el año antes de revelar.</p></div></div><label class="artist-field">Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label class="title-field">Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div>
+    <button id="revealBtn" class="btn btn-secondary btn-large game-action" disabled>Revelar respuesta</button>
+    <p id="playerHint" class="fineprint game-hint">La respuesta se desbloqueará al terminar la escucha.</p>
+    <div id="answerCard" class="panel answer-card hidden"><div class="answer-cover" id="answerCover">♫</div><div class="eyebrow">LA RESPUESTA ERA</div><h2 id="answerTitle">Título</h2><p id="answerArtist">Artista</p><p class="answer-year" id="answerYear">1998</p><div id="roundPoints" class="round-points"></div></div>
+    <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✓</span><div><h2>Respuestas del grupo</h2><p id="groupEvaluationHint">Introduce las respuestas de cada participante.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Validar puntuaciones</button></div>
+    <button id="nextBtn" class="btn btn-primary btn-large game-next hidden" disabled>Siguiente canción →</button>
   </div>
-  <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Tu respuesta</h2><p id="answerFormHint">Introduce el año antes de revelar.</p></div></div><label>Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label>Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio para revelar)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div>
-  <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✓</span><div><h2>Evaluación de participantes</h2><p id="groupEvaluationHint">Introduce el año que ha respondido cada persona. Es obligatorio para todos.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Confirmar puntuaciones</button></div>
-  <div id="answerCard" class="panel answer-card hidden"><div class="answer-cover" id="answerCover">♫</div><div class="eyebrow">LA RESPUESTA ERA</div><h2 id="answerTitle">Título</h2><p id="answerArtist">Artista</p><p class="answer-year" id="answerYear">1998</p><div id="roundPoints" class="round-points"></div><button id="nextBtn" class="btn btn-primary btn-large" disabled>Siguiente canción →</button></div>
-  <div id="leaderboard" class="panel leaderboard hidden"><h2>Clasificación</h2><div id="leaderboardRows"></div></div>
 </section>
 <section id="finishView" class="view"><div class="hero"><p class="eyebrow">PARTIDA FINALIZADA</p><h1>¡Buen<br><em>concurso!</em></h1><p class="muted">Se han agotado las canciones de esta playlist.</p></div><div class="panel"><h2>Clasificación final</h2><div id="finalRows"></div><button id="newGameBtn" class="btn btn-primary btn-large">Nueva partida</button></div></section>
 </main>

@@ -40,3 +40,6 @@ Con HTTPS, abre la web en Chrome Android y selecciona Instalar aplicación o Añ
 
 ## Limitaciones
 La autenticación, el acceso a playlists, las búsquedas y el Web Playback SDK dependen del nivel de acceso de la app, permisos, cuenta, navegador y políticas vigentes. No se descarga ni almacena audio.
+
+## Interfaz de juego v1.7
+La pantalla de juego se adapta al alto del móvil y evita el desplazamiento de toda la página. En modo por turnos, el formulario queda debajo del panel de canción y la revelación muestra la respuesta y puntuación. En modo grupal, se revela primero la canción y después se evalúan las respuestas de todos; al validar se muestran los puntos parciales y totales antes de pasar a la siguiente.
