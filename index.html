@@ -28,7 +28,19 @@
       <label>Sustracción sucesiva <input id="yearNext" type="number" min="0" step="0.5" value="1"></label>
       <label>Bonus tres aciertos <input id="bonusPts" type="number" min="0" step="0.5" value="3"></label>
     </div>
-    <button id="startBtn" class="btn btn-primary btn-large" disabled>Empezar partida <span>→</span></button>
+    <button id="startBtn" class="btn btn-primary btn-large" disabled>Empezar partida con Spotify <span>→</span></button>
+    <button id="demoBtn" class="btn btn-secondary btn-large">Probar modo demostración (sin Spotify)</button>
+    <p class="fineprint">Puedes probar toda la mecánica con canciones ficticias sin conectar Spotify. Para una partida real, carga una playlist y usa el botón superior.</p>
+
+    <div id="demoFilters" class="demo-filters">
+      <div class="section-title space-top"><span class="step">05</span><div><h2>Modo demo · Selección musical</h2><p>Elige qué tipo de canciones quieres que aparezcan. No necesitas Spotify.</p></div></div>
+      <div class="filter-block"><h3>Géneros musicales <small>Multiselección</small></h3><div id="genreFilters" class="filter-chips"></div></div>
+      <div class="filter-block"><h3>Décadas <small>1950–2020 · Multiselección</small></h3><div id="decadeFilters" class="filter-chips"></div></div>
+      <div class="filter-block"><h3>País o continente <small>Multiselección</small></h3><div id="regionFilters" class="filter-chips"></div></div>
+      <div class="filter-block"><h3>Idioma <small>Multiselección</small></h3><div id="languageFilters" class="filter-chips"></div></div>
+      <div class="filter-block"><h3>Relevancia</h3><div class="relevance-options"><label><input type="radio" name="demoRelevance" value="hits" checked> Grandes éxitos</label><label><input type="radio" name="demoRelevance" value="any"> Cualquiera</label></div></div>
+      <div id="demoFilterSummary" class="filter-summary">Catálogo de demostración: canciones seleccionadas según tus filtros.</div>
+    </div>
     <p class="fineprint">La reproducción requiere Spotify Premium, autorización y un navegador compatible. La playlist y sus canciones deben estar disponibles para tu cuenta.</p>
   </div>
 </section>
