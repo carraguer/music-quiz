@@ -26,6 +26,16 @@
         <div class="field-row"><select id="playlistSelect"><option value="">Conecta Spotify para cargar tus listas</option></select><button id="loadPlaylistBtn" class="btn btn-secondary">Cargar enlace</button></div>
         <input id="playlistUrl" class="input" placeholder="https://open.spotify.com/playlist/…" autocomplete="off">
         <div id="playlistInfo" class="hint">Todavía no hay ninguna playlist cargada.</div>
+        <div class="section-title space-top"><span class="step">B</span><div><h2>Fragmento de reproducción</h2><p>Elige qué parte de cada canción escuchar.</p></div></div>
+        <label class="field-label" for="clipMode">Tipo de fragmento</label>
+        <select id="clipMode" class="input">
+          <option value="highlight" selected>Fragmento destacado (si hay referencia; si no, aleatorio)</option>
+          <option value="random">Fragmento aleatorio</option>
+          <option value="start">Desde el principio</option>
+        </select>
+        <label class="field-label" for="clipDuration">Duración</label>
+        <select id="clipDuration" class="input"><option value="15" selected>15 segundos</option><option value="30">30 segundos</option><option value="45">45 segundos</option></select>
+        <p class="hint">Spotify no proporciona el estribillo automáticamente. El modo destacado utilizará una posición destacada cuando esté disponible y, en caso contrario, elegirá un fragmento aleatorio.</p>
       </div>
       <div id="spotifyFiltersInfo" class="hint hidden">Se buscarán canciones en el catálogo de Spotify. Algunos filtros requieren metadatos complementarios y se aplican cuando están disponibles.</div>
     </div>
