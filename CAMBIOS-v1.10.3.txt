@@ -1,0 +1,3 @@
+MUSIC QUIZ v1.10.3
+
+En la pantalla de revelación, la carátula ocupa toda la anchura disponible y mantiene proporción 1:1 (igual altura que anchura).
