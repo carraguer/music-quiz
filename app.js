@@ -1,4 +1,6 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
+const APP_VERSION='1.8.0';
+console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
 let token=null,tokenExpiry=0,player=null,deviceId=null,playlists=[],tracks=[],deck=[],current=null,mode='turns',sourceMode='offline',spotifySubmode='playlist',players=[],turn=0,round=0,scoreRows={},timerId=null,seconds=30,playing=false,revealed=false,settings={},groupEntries=[],demoMode=true;
@@ -27,9 +29,9 @@ function setSourceMode(source){
  $('spotifySourcePanel')?.classList.toggle('hidden',offline);
  $('connectBtn')?.classList.toggle('hidden',offline);
  $('spotifyState')?.classList.toggle('hidden',offline);
- $('artistPts').disabled=offline;$('artistPts').closest('label').classList.toggle('hidden',offline);
- $('titlePts').disabled=offline;$('titlePts').closest('label').classList.toggle('hidden',offline);
- $('bonusPts').disabled=offline;$('bonusPts').closest('label').classList.toggle('hidden',offline);
+ $('artistPts').disabled=offline;$('artistPts').closest('label')?.classList.toggle('hidden',offline);
+ $('titlePts').disabled=offline;$('titlePts').closest('label')?.classList.toggle('hidden',offline);
+ $('bonusPts').disabled=offline;$('bonusPts').closest('label')?.classList.toggle('hidden',offline);
  $('answerFormHint').textContent=offline?'Introduce únicamente el año de publicación antes de revelar.':'Introduce artista, título y año antes de revelar.';
  $('groupEvaluationHint').textContent=offline?'Introduce únicamente el año que ha respondido cada persona. Es obligatorio para todos.':'Marca los aciertos de artista y título e introduce el año de cada persona.';
  $('sourceDescription').textContent=offline
@@ -159,10 +161,11 @@ function renderDemoFilters(){
 }
 function selectedFilters(id){return [...$(id).querySelectorAll('input:checked')].map(x=>x.value)}
 
-// Persistent local catalogue. The bundled seed is copied once; future additions live in IndexedDB.
+// Persistent local catalogue. The bundled chart-derived seed is imported on first run.
 const LOCAL_CATALOG_DB='music-quiz-catalogue';
 const LOCAL_CATALOG_STORE='songs';
-const CATALOG_API_ENDPOINT=''; // Configure a serverless/backend endpoint before enabling automatic external ingestion.
+const CATALOG_API_ENDPOINT='';
+let seedCatalogPromise=null;
 function openLocalCatalog(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(LOCAL_CATALOG_DB,1);
@@ -172,20 +175,51 @@ function openLocalCatalog(){
 }
 async function localCatalogAll(){
  const db=await openLocalCatalog();
- return new Promise((resolve,reject)=>{const tx=db.transaction(LOCAL_CATALOG_STORE,'readonly'),req=tx.objectStore(LOCAL_CATALOG_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)});
+ return new Promise((resolve,reject)=>{const tx=db.transaction(LOCAL_CATALOG_STORE,'readonly'),req=tx.objectStore(LOCAL_CATALOG_STORE).getAll();req.onsuccess=()=>{
+  const unique=new Map();
+  (req.result||[]).forEach(item=>{
+   const key=norm(item.artist)+'|'+norm(item.title);
+   const previous=unique.get(key);
+   if(!previous||String(item.id).startsWith('song-'))unique.set(key,item);
+  });
+  resolve([...unique.values()]);
+ };req.onerror=()=>reject(req.error)});
 }
 async function mergeLocalCatalog(items){
  if(!items?.length)return 0;
  const db=await openLocalCatalog();
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(LOCAL_CATALOG_STORE,'readwrite'),store=tx.objectStore(LOCAL_CATALOG_STORE);let added=0;
-  items.forEach(item=>{if(!item?.id||!item.title||!item.artist||!Number(item.year))return;const req=store.get(item.id);req.onsuccess=()=>{if(!req.result){store.put(item);added++}}});
+  items.forEach(item=>{
+   if(!item?.id||!item.title||!item.artist||!Number(item.year))return;
+   const req=store.get(item.id);
+   req.onsuccess=()=>{if(!req.result){store.put(item);added++}};
+  });
   tx.oncomplete=()=>resolve(added);tx.onerror=()=>reject(tx.error);
  });
 }
 async function ensureSeedCatalog(){
- const existing=await localCatalogAll();
- if(!existing.length)await mergeLocalCatalog(DEMO_CATALOG.map((t,i)=>({...t,id:t.id||`seed-${i}-${norm(t.artist)}-${norm(t.title)}`})));
+ if(!seedCatalogPromise)seedCatalogPromise=(async()=>{
+  const response=await fetch('./catalog-seed.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('No se pudo cargar el catálogo ampliado.');
+  const payload=await response.json();
+  const candidates=Array.isArray(payload.songs)?payload.songs:[];
+  const key=(a,t)=>norm(a)+'|'+norm(t);
+  const known=new Map(DEMO_CATALOG.map(t=>[key(t.artist,t.title),t]));
+  const enriched=candidates.map(t=>{
+   const meta=known.get(key(t.artist,t.title));
+   return meta?{...t,genres:meta.genres||[],regions:meta.regions||[],language:meta.language||null,hit:true}:t;
+  });
+  // Remove only the obsolete bundled demo rows from earlier releases; preserve user-added records.
+  const db=await openLocalCatalog();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(LOCAL_CATALOG_STORE,'readwrite'),store=tx.objectStore(LOCAL_CATALOG_STORE),req=store.openCursor();
+   req.onsuccess=()=>{const cursor=req.result;if(!cursor)return;if(String(cursor.key).startsWith('seed-'))cursor.delete();cursor.continue()};
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  await mergeLocalCatalog(enriched);
+ })();
+ await seedCatalogPromise;
  return localCatalogAll();
 }
 function requiredSongCount(){
@@ -210,14 +244,35 @@ async function exportLocalCatalog(){
  const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),songs:data},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='music-quiz-catalogue.json';a.click();URL.revokeObjectURL(url);
 }
-function filterDemoCatalog(){
- const genres=selectedFilters('genreFilters'),decades=selectedFilters('decadeFilters'),regions=selectedFilters('regionFilters'),languages=selectedFilters('languageFilters'),hits=document.querySelector('input[name="demoRelevance"]:checked')?.value==='hits';
- return DEMO_CATALOG.filter(t=>(!genres.length||t.genres.some(g=>genres.includes(g)))&&(!decades.length||decades.includes(String(Math.floor(t.year/10)*10)))&&(!regions.length||t.regions.some(r=>regions.includes(r)))&&(!languages.length||languages.includes(t.language))&&(!hits||t.hit)).map((t,i)=>({...t,id:'demo-'+i,uri:null,image:'',url:''}));
+function filterLocalCatalog(list){
+ const genres=selectedFilters('genreFilters'),decades=selectedFilters('decadeFilters'),regions=selectedFilters('regionFilters'),languages=selectedFilters('languageFilters');
+ const hits=document.querySelector('input[name="demoRelevance"]:checked')?.value==='hits';
+ return list.filter(t=>
+  (!genres.length||(t.genres||[]).some(g=>genres.includes(g)))&&
+  (!decades.length||decades.includes(String(Math.floor(Number(t.year)/10)*10)))&&
+  (!regions.length||(t.regions||[]).some(r=>regions.includes(r)))&&
+  (!languages.length||languages.includes(t.language))&&
+  (!hits||t.hit===true)
+ );
 }
-function updateDemoFilterSummary(){
- const list=filterDemoCatalog();
- if(sourceMode==='offline')$('demoFilterSummary').textContent=`${list.length} canciones disponibles en el catálogo local con estos filtros. Se elegirán al azar y sin repetir.`;
- else $('demoFilterSummary').textContent='Los filtros se aplicarán a una búsqueda en Spotify. Género y década se consultan en Spotify; procedencia e idioma se filtran cuando hay metadatos fiables. «Grandes éxitos» se aproxima mediante popularidad.';
+let summaryRequest=0;
+async function updateDemoFilterSummary(){
+ const request=++summaryRequest;
+ const summary=$('demoFilterSummary');
+ if(!summary)return;
+ if(sourceMode!=='offline'){
+  summary.textContent='Los filtros se aplicarán a una búsqueda en Spotify. Género y década se consultan en Spotify; procedencia e idioma requieren metadatos disponibles.';
+  return;
+ }
+ summary.textContent='Cargando catálogo local…';
+ try{
+  const all=await ensureSeedCatalog();
+  if(request!==summaryRequest)return;
+  const list=filterLocalCatalog(all);
+  const extraFilters=selectedFilters('genreFilters').length+selectedFilters('regionFilters').length+selectedFilters('languageFilters').length;
+  summary.textContent=`${list.length.toLocaleString('es-ES')} canciones disponibles de ${all.length.toLocaleString('es-ES')} en el catálogo local con estos filtros. Se elegirán al azar y sin repetir.`+
+   (extraFilters?' Los filtros de género, procedencia e idioma solo incluyen canciones con esos metadatos disponibles.':'');
+ }catch(e){summary.textContent='No se pudo cargar el catálogo local: '+e.message;console.error(e)}
 }
 const SPOTIFY_GENRE_MAP={
  'Pop':'pop','Rock':'rock','Pop rock':'pop-rock','Rock alternativo':'alternative',
@@ -282,10 +337,8 @@ async function startOfflineGame(){
  if(players.length<2)return showToast('Añade al menos dos participantes.');
  const btn=$('offlineStartBtn');btn.disabled=true;btn.textContent='Comprobando catálogo…';
  try{
-  await ensureSeedCatalog();
-  const all=await localCatalogAll();
-  const genres=selectedFilters('genreFilters'),decades=selectedFilters('decadeFilters'),regions=selectedFilters('regionFilters'),languages=selectedFilters('languageFilters'),hits=document.querySelector('input[name="demoRelevance"]:checked')?.value==='hits';
-  const matches=all.filter(t=>(!genres.length||(t.genres||[]).some(g=>genres.includes(g)))&&(!decades.length||decades.includes(String(Math.floor(Number(t.year)/10)*10)))&&(!regions.length||(t.regions||[]).some(r=>regions.includes(r)))&&(!languages.length||languages.includes(t.language))&&(!hits||t.hit));
+  const all=await ensureSeedCatalog();
+  const matches=filterLocalCatalog(all);
   const required=requiredSongCount();
   let finalMatches=matches;
   if(finalMatches.length<required&&navigator.onLine){
@@ -301,7 +354,7 @@ async function startOfflineGame(){
   }
   const normalized=shuffle(finalMatches).slice(0,required).map(t=>({...t,uri:null,image:t.image||'',url:t.url||''}));
   prepareGame(normalized,true);
- }catch(e){console.error('Error al iniciar partida sin Spotify',e);showToast('No se pudo iniciar la partida: '+e.message)}
+ }catch(e){console.error('[MUSIC QUIZ '+APP_VERSION+'] Error al iniciar partida sin Spotify:',e);showToast('No se pudo iniciar la partida: '+e.message)}
  finally{btn.disabled=false;btn.innerHTML='Empezar partida sin Spotify <span>→</span>'}
 }
 async function startSpotifyFilterGame(){
@@ -316,7 +369,43 @@ async function startSpotifyFilterGame(){
  finally{$('spotifyFilterStartBtn').disabled=false;$('spotifyFilterStartBtn').innerHTML='Buscar canciones y empezar <span>→</span>'}
 }
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-async function nextTrack(){stopTimer();if(!deck.length){finish();return}current=deck.pop();round++;seconds=demoMode?0:30;playing=false;revealed=false;$('roundLabel').textContent='CANCIÓN '+String(round).padStart(2,'0');$('timer').textContent=demoMode?'—':'00:30';$('progressBar').style.width='0%';$('playState').textContent=demoMode?'Sin audio: prepara tu respuesta y revela cuando quieras.':'Preparada para reproducir';$('playBtn')?.classList.toggle('hidden',demoMode);$('timer')?.classList.toggle('hidden',demoMode);document.querySelector('.progress')?.classList.toggle('hidden',demoMode);document.querySelector('.vinyl')?.classList.toggle('hidden',demoMode);$('playBtn').disabled=false;$('playBtn').textContent='▶ Reproducir 30 segundos';$('revealBtn').disabled=!demoMode;$('revealBtn').textContent='Revelar respuesta';$('answerForm')?.classList.toggle('hidden',mode!=='turns');$('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);$('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);$('groupEvaluation')?.classList.add('hidden');$('answerCard')?.classList.add('hidden');$('nextBtn')?.classList.add('hidden');$('nextBtn').disabled=true;$('roundPoints').innerHTML='';$('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';$('playerTurn').textContent=mode==='turns'?players[turn%players.length]:'Todos los participantes';$('playerHint').textContent=mode==='turns'?(demoMode?'Introduce el año y pulsa revelar.':'Completa artista, título y año; después pulsa validar.'):(demoMode?'Todos anotan el año. Después de revelar, introducid las respuestas.':'Todos anotan sus respuestas. Después de revelar, evaluaremos a cada participante.');document.querySelector('.vinyl')?.classList.remove('playing');if($('leaderboardRows'))$('leaderboardRows').innerHTML=leaderboardHTML();$('revealBtn')?.classList.remove('hidden');$('playerHint')?.classList.remove('hidden')}
+async function nextTrack(){
+ stopTimer();
+ if(!deck.length){finish();return}
+ current=deck.pop();round++;seconds=demoMode?0:30;playing=false;revealed=false;
+ $('roundLabel').textContent='CANCIÓN '+String(round).padStart(2,'0');
+ $('timer').textContent=demoMode?'—':'00:30';
+ $('progressBar').style.width='0%';
+ $('playState').textContent=demoMode?'Sin audio: artista y título son pistas. Adivina el año.':'Preparada para reproducir';
+ $('playBtn')?.classList.toggle('hidden',demoMode);
+ $('timer')?.classList.toggle('hidden',demoMode);
+ document.querySelector('.progress')?.classList.toggle('hidden',demoMode);
+ document.querySelector('.vinyl')?.classList.toggle('hidden',demoMode);
+ $('playBtn').disabled=false;$('playBtn').textContent='▶ Reproducir 30 segundos';
+ $('revealBtn').disabled=!demoMode;$('revealBtn').textContent='Revelar respuesta';
+ $('answerForm')?.classList.toggle('hidden',mode!=='turns');
+ $('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);
+ $('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);
+ $('groupEvaluation')?.classList.add('hidden');
+ $('answerCard')?.classList.add('hidden');
+ $('nextBtn')?.classList.add('hidden');$('nextBtn').disabled=true;
+ $('roundPoints').innerHTML='';$('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';
+ const participant=mode==='turns'?players[turn%players.length]:'Todos los participantes';
+ $('currentParticipant').textContent=participant;
+ if(demoMode){
+  $('playerTurn').textContent=current.title;
+  $('playerArtist').textContent=current.artist;
+  $('playerArtist').classList.remove('hidden');
+ }else{
+  $('playerTurn').textContent=participant;
+  $('playerArtist').textContent='';
+  $('playerArtist').classList.add('hidden');
+ }
+ $('playerHint').textContent=mode==='turns'?(demoMode?'Introduce el año y pulsa revelar.':'Completa artista, título y año; después pulsa validar.'):(demoMode?'Todos anotan el año. Después de revelar, introducid las respuestas.':'Todos anotan sus respuestas. Después de revelar, evaluaremos a cada participante.');
+ document.querySelector('.vinyl')?.classList.remove('playing');
+ if($('leaderboardRows'))$('leaderboardRows').innerHTML=leaderboardHTML();
+ $('revealBtn')?.classList.remove('hidden');$('playerHint')?.classList.remove('hidden');
+}
 async function play30(){if(demoMode){playing=true;$('playBtn').disabled=true;$('playState').textContent='Simulando escucha… (sin audio)';document.querySelector('.vinyl')?.classList.add('playing');const start=Date.now();timerId=setInterval(()=>{const elapsed=Math.floor((Date.now()-start)/1000);seconds=Math.max(0,30-elapsed);$('timer').textContent=`00:${String(seconds).padStart(2,'0')}`;$('progressBar').style.width=(Math.min(30,elapsed)/30*100)+'%';if(seconds<=0){stopTimer();playing=false;$('playState').textContent='Fragmento simulado terminado · respuesta oculta';$('revealBtn').disabled=false;document.querySelector('.vinyl')?.classList.remove('playing')}},200);return}if(!deviceId){showToast('Conecta Spotify y activa el reproductor antes de jugar.');return}try{await player.activateElement();await api('/me/player/play?device_id='+encodeURIComponent(deviceId),{method:'PUT',body:JSON.stringify({uris:[current.uri],position_ms:0})});playing=true;$('playBtn').disabled=true;$('playState').textContent='Reproduciendo…';document.querySelector('.vinyl')?.classList.add('playing');const start=Date.now();timerId=setInterval(async()=>{const elapsed=Math.floor((Date.now()-start)/1000);seconds=Math.max(0,30-elapsed);$('timer').textContent=`00:${String(seconds).padStart(2,'0')}`;$('progressBar').style.width=(Math.min(30,elapsed)/30*100)+'%';if(seconds<=0){stopTimer();await pausePlayback();$('playState').textContent='Fragmento terminado · respuesta oculta';$('revealBtn').disabled=false;document.querySelector('.vinyl')?.classList.remove('playing')}},200)}catch(e){showToast(e.message)}}
 async function pausePlayback(){try{if(player)await player.pause();else await api('/me/player/pause',{method:'PUT'})}catch(e){console.warn(e)}playing=false}
 function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}

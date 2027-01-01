@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101510"><meta name="description" content="Concurso musical con Spotify: escucha, adivina y puntúa.">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Music Quiz</title><link rel="stylesheet" href="styles.css">
+  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.8.0">
 </head>
 <body>
 <header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>MUSIC QUIZ</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
@@ -51,7 +51,7 @@
       <div class="filter-block"><h3>Décadas <small>1950–2020 · Multiselección</small></h3><div id="decadeFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>País o continente <small>Multiselección</small></h3><div id="regionFilters" class="filter-chips"></div></div>
       <div class="filter-block"><h3>Idioma <small>Multiselección</small></h3><div id="languageFilters" class="filter-chips"></div></div>
-      <div class="filter-block"><h3>Relevancia</h3><div class="relevance-options"><label><input type="radio" name="demoRelevance" value="hits" checked> Grandes éxitos</label><label><input type="radio" name="demoRelevance" value="any"> Cualquiera</label></div></div>
+      <div class="filter-block"><h3>Relevancia</h3><div class="relevance-options"><label><input type="radio" name="demoRelevance" value="hits"> Grandes éxitos</label><label><input type="radio" name="demoRelevance" value="any" checked> Cualquiera</label></div></div>
       <div class="catalog-targets">
         <h3>Tamaño mínimo del repertorio</h3>
         <div class="target-grid">
@@ -70,7 +70,7 @@
   <div class="game-stage">
     <div class="player-card" id="songPanel">
       <div class="vinyl"><div class="vinyl-center">♫</div></div>
-      <p class="eyebrow">ESCUCHA Y ADIVINA</p><h1 id="playerTurn">Tu turno</h1><div id="timer" class="timer">00:30</div>
+      <p class="eyebrow">ESCUCHA Y ADIVINA</p><p id="currentParticipant" class="current-participant"></p><h1 id="playerTurn">Tu turno</h1><p id="playerArtist" class="player-artist hidden"></p><div id="timer" class="timer">00:30</div>
       <div class="progress"><span id="progressBar"></span></div>
       <p id="playState" class="play-state">La canción está oculta</p>
       <button id="playBtn" class="btn btn-primary btn-large">▶ Reproducir 30 segundos</button>
@@ -87,5 +87,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
-<script src="app.js"></script>
+<script src="app.js?v=1.8.0"></script>
 </body></html>
