@@ -22,3 +22,19 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
 
 /* v1.8: clear offline song clue and separate participant indicator */
 .current-participant{margin:0 0 5px;color:var(--muted);font-size:11px;letter-spacing:.5px}.player-artist{margin:3px 0 8px;color:var(--muted);font-size:clamp(14px,2.4vh,18px);font-weight:550}.player-card h1{overflow-wrap:anywhere}
+
+
+/* v1.9: etapas exclusivas, resultados compactos e historial */
+.game-stage{justify-content:flex-start}
+.game-stage>.player-card,.game-stage>.answer-card,.game-stage>#answerForm,.game-stage>#groupEvaluation,.game-stage>#roundResults,.game-stage>#leaderboardPanel{width:100%;max-height:100%;min-height:0;overflow:auto}
+.game-stage .hidden{display:none!important}
+.hidden-year{font-size:clamp(23px,4vh,34px);font-weight:850;letter-spacing:3px;color:var(--green);margin-top:8px}
+.result-total{display:grid;grid-template-columns:1fr auto;gap:3px 10px;width:100%;text-align:left;background:#101711;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;margin:7px 0;cursor:pointer;font:inherit}
+.result-total strong{color:var(--green);font-size:16px}.result-total small{grid-column:1/-1;color:var(--muted);font-size:10px}
+.round-history{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--muted);font-size:12px}
+.round-history summary{cursor:pointer;color:var(--text);font-weight:700}.history-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
+#roundResults .section-title,#leaderboardPanel>h2{margin-bottom:10px}
+#groupEvaluationRows{overflow:auto;min-height:0}
+@media(max-height:700px){.game-stage .player-card{padding:10px}.game-stage #roundResults,.game-stage #leaderboardPanel{padding:12px}.result-total{padding:8px;margin:4px 0}}
+
+.result-song-meta{text-align:center;color:var(--muted);font-size:11px;margin:0 0 8px}
