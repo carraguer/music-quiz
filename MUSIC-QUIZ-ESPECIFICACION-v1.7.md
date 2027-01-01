@@ -11,3 +11,7 @@
 ## Alcance de validación
 
 Se ha comprobado la sintaxis de `app.js` con `node --check` y la integridad del ZIP. No se ha realizado una prueba real en Android/iOS ni con una sesión Spotify conectada. Conviene probar especialmente el modo grupal con varios participantes y pantallas de poca altura.
+
+
+## Corrección v1.7.2
+Se añade tolerancia a elementos opcionales del DOM y se incrementa la versión de caché del Service Worker para forzar la actualización de los recursos instalados.
