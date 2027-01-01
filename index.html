@@ -4,12 +4,16 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101510"><meta name="description" content="Concurso musical con Spotify: escucha, adivina y puntúa.">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.8.0">
+  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.12.0">
 </head>
 <body>
 <header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>MUSIC QUIZ</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
 <main>
-<section id="setupView" class="view active">
+<section id="homeView" class="view active">
+  <div class="hero"><p class="eyebrow">MUSIC QUIZ</p><h1>¿Listos para<br><em>jugar?</em></h1><p class="muted">Crea una partida o continúa donde lo dejaste.</p></div>
+  <div class="home-actions"><button id="newGameHomeBtn" class="btn btn-primary btn-large">Nueva partida →</button><button id="continueGameBtn" class="btn btn-secondary btn-large">Seguir partida</button><p id="continueHint" class="hint"></p></div>
+</section>
+<section id="setupView" class="view">
   <div class="hero"><p class="eyebrow">EL JUEGO DE LAS CANCIONES</p><h1>¿Cuánto sabes<br><em>de música?</em></h1><p class="muted">Elige cómo quieres jugar: con Spotify o sin conexión.</p></div>
     <div class="section-title"><span class="step">01</span><div><h2>Origen de las canciones</h2><p>Esta elección determina cómo se juega y qué respuestas se puntúan.</p></div></div>
     <div class="mode-grid source-grid"><button id="sourceOfflineBtn" class="mode-card selected" type="button"><span class="mode-icon">♫</span><b>Sin Spotify</b><small>Catálogo musical local. Sin audio. Solo hay que adivinar el año.</small></button><button id="sourceSpotifyBtn" class="mode-card" type="button"><span class="mode-icon">▶</span><b>Con Spotify</b><small>Tu playlist o canciones encontradas por filtros; fragmentos de 30 segundos y respuestas de artista, título y año.</small></button></div>
@@ -101,5 +105,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
-<script src="app.js?v=1.11.0"></script>
+<script src="app.js?v=1.12.0"></script>
 </body></html>

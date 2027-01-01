@@ -1,0 +1,9 @@
+MUSIC QUIZ v1.12.0
+
+- Ya no es necesario consumir toda la duración configurada del fragmento para avanzar. Se puede pasar a la siguiente etapa inmediatamente; si se estaba reproduciendo, se pausa.
+- Corregido el historial de etapas al cargar una canción nueva para que volver atrás no deje una etapa anterior de otra canción en la pila ni provoque saltos de canción.
+- Nueva pantalla inicial con «Nueva partida» y «Seguir partida».
+- La partida se guarda localmente en el navegador (canción actual, repertorio pendiente, participantes, puntuación, etapa, respuestas y configuración).
+- «Seguir partida» restaura la partida en la etapa guardada. Si Spotify no está conectado, se solicita volver a conectarlo para reproducir.
+
+Validación: sintaxis de JavaScript y estructura/integridad del ZIP. No se ha realizado una prueba real de Spotify ni una prueba visual en móvil.
