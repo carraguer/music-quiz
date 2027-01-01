@@ -435,7 +435,7 @@ async function nextTrack(){
  $('playBtn').disabled=false;$('playBtn').textContent=`▶ Reproducir ${clipDuration} segundos`;$('revealBtn').disabled=!demoMode;$('revealBtn').textContent='Revelar respuesta';$('toAnswerBtn').disabled=!demoMode;
  $('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';$('roundResultsRows').innerHTML='';$('roundHistoryRows').innerHTML=roundHistory.map(h=>`<div class="history-line"><span>Ronda ${h.round} · ${esc(h.title)}</span><span>${h.summary}</span></div>`).join('');
  const participant=mode==='turns'?players[turn%players.length]:'Todos los participantes';$('currentParticipant').textContent=mode==='turns'?'Juega: '+participant:'Todos los participantes';
- $('playerTurn').textContent=current.title;$('playerArtist').textContent=current.artist;$('playerArtist').classList.toggle('hidden',!demoMode);
+ $('playerTurn').textContent=current.title;$('playerArtist').textContent=current.artist;$('playerTurn').classList.toggle('hidden',!demoMode);$('playerArtist').classList.toggle('hidden',!demoMode);
  $('hiddenYear').textContent='????';$('hiddenYear').classList.toggle('hidden',!demoMode);
  $('playerHint')?.classList.add('hidden');$('answerFormTitle').textContent=mode==='turns'?'Tu respuesta':'Respuestas del grupo';
  $('answerFormHint').textContent=demoMode?'Introduce únicamente el año de publicación.':'Introduce artista, título y año.';
