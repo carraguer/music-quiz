@@ -1,4 +1,4 @@
-# MUSIC QUIZ v1.9.0
+# MUSIC QUIZ v1.9.1
 
 PWA de concurso musical con modos Sin Spotify y Spotify, juego grupal y por turnos.
 
@@ -12,6 +12,11 @@ Sube todos los archivos de esta carpeta a la raíz del repositorio GitHub Pages,
 - Resultados parciales compactos y desglose al pulsar la puntuación.
 - Clasificación acumulada con histórico plegado.
 - Confirmación antes de pasar a la siguiente canción.
-- Nueva caché `music-quiz-v1.9.0`.
+- Nueva caché `music-quiz-v1.9.1`.
 
 La sintaxis JavaScript se ha validado con `node --check`. No se ha realizado una prueba integral en navegador ni una prueba real de Spotify.
+
+
+## Cambio v1.9.1
+- El botón «Siguiente canción» avanza directamente, sin diálogo de confirmación.
+- Se conserva la revelación previa a las respuestas en modo grupal y la revelación posterior a validar en modo por turnos.

@@ -41,3 +41,9 @@ Reorganizar la interfaz de partida en etapas mutuamente excluyentes. No deben pe
 - Los formularios de varios participantes pueden desplazarse internamente si no caben en pantalla.
 - Los resultados parciales muestran los datos de la canción de forma compacta.
 - El histórico de rondas está plegado por defecto.
+
+
+## Ajuste de decisión v1.9.1
+- Modo grupal: revelar antes de introducir respuestas.
+- Modo por turnos: revelar después de validar la respuesta.
+- Después de la clasificación: avanzar directamente a la siguiente canción, sin confirmación.
