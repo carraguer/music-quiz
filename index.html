@@ -84,10 +84,12 @@
       <div id="timer" class="timer">00:30</div><div class="progress"><span id="progressBar"></span></div>
       <p id="playState" class="play-state">La canción está oculta</p>
       <button id="playBtn" class="btn btn-primary btn-large">▶ Reproducir 30 segundos</button>
+      <div id="playbackControls" class="playback-controls hidden"><button id="pauseBtn" class="btn btn-secondary">Ⅱ Parar</button><button id="resumeBtn" class="btn btn-secondary hidden">▶ Reanudar</button><button id="restartBtn" class="btn btn-secondary">↺ Desde el inicio</button></div>
       <div id="hiddenYear" class="hidden-year">????</div>
     </div>
     <button id="revealBtn" class="btn btn-secondary btn-large game-action" disabled>Revelar respuesta</button>
     <button id="toAnswerBtn" class="btn btn-secondary btn-large hidden">Introducir respuestas</button>
+    <button id="stageBackBtn" class="btn btn-secondary hidden">← Etapa anterior</button>
     <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2 id="answerFormTitle">Tu respuesta</h2><p id="answerFormHint">Introduce los datos solicitados.</p></div></div><div id="answerFields"><label class="artist-field">Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label class="title-field">Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div><button id="validateTurnBtn" class="btn btn-primary btn-large">Validar respuesta</button></div>
     <div id="answerCard" class="panel answer-card hidden"><div class="eyebrow">LA RESPUESTA ERA</div><p class="answer-artist" id="answerArtist">Artista</p><h2 id="answerTitle">Título</h2><p class="answer-year" id="answerYear">1998</p><div class="answer-cover" id="answerCover">♫</div></div>
     <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Respuestas del grupo</h2><p id="groupEvaluationHint">Introduce las respuestas de cada participante.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Validar respuestas</button></div>
@@ -99,5 +101,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
-<script src="app.js?v=1.10.3"></script>
+<script src="app.js?v=1.11.0"></script>
 </body></html>

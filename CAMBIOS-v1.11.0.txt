@@ -1,0 +1,11 @@
+MUSIC QUIZ v1.11.0
+
+- Navegación para volver a la etapa anterior durante la ronda.
+- Controles del reproductor: pausar, reanudar y reiniciar el fragmento desde su posición inicial.
+- Al pausar se habilita el paso a la siguiente etapa.
+- Carátula de la solución reducida (máximo 190 px) para evitar scroll innecesario.
+- Resultados individuales con respuesta introducida, respuesta real y puntos por apartado.
+- Casillas de aceptación manual para artista y título; al cambiarlas se recalcula la puntuación y la clasificación acumulada.
+
+Validación realizada: comprobación sintáctica de app.js con Node.js y test de integridad del ZIP.
+No se ha realizado una prueba visual ni una prueba real de reproducción en un móvil.

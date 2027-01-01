@@ -66,3 +66,16 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
   background-size: cover;
   background-position: center;
 }
+
+/* v1.11.0: controles de reproducción y navegación entre etapas */
+.playback-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.playback-controls .btn{flex:1;min-width:120px}
+#stageBackBtn{margin-top:8px}
+.answer-card .answer-cover{width:min(100%,190px);height:auto;aspect-ratio:1/1;max-height:190px;margin:6px auto 0}
+.answer-card{gap:6px;padding-top:12px;padding-bottom:12px}
+.answer-card .answer-year{margin:4px 0 6px}
+.answer-result-line{display:grid;grid-template-columns:minmax(56px,.7fr) minmax(0,2fr) auto auto;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.answer-result-line span small{display:block;color:var(--muted);font-size:11px}
+.answer-result-line .manual-accept{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;color:var(--muted)}
+.answer-result-line.total{border:0;font-size:16px}
+@media(max-width:520px){.answer-result-line{grid-template-columns:1fr auto;gap:5px}.answer-result-line>span:nth-child(2){grid-column:1/2}.answer-result-line .manual-accept{grid-column:1/2}.answer-result-line>b{grid-column:2;grid-row:1/3}}
