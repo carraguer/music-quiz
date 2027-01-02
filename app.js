@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.14.5';
+const APP_VERSION='1.14.8';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -23,7 +23,11 @@ async function resumeSavedGame(){
  $('hiddenYear').textContent=demoMode?(revealed?current.year||'Año no disponible':'????'):'';
  $('roundHistoryRows').innerHTML=roundHistory.map(h=>`<div class="history-line"><span>Ronda ${h.round} · ${esc(h.title)}</span><span>${h.summary}</span></div>`).join('');
  renderLeaderboard();setAnswerDetails();
- if(gameStage==='turn-form'){$('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);$('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);}
+ if(gameStage==='turn-form'){
+  $('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);$('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);
+  ['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=!!revealed});
+  $('validateTurnBtn').textContent=revealed?'Ver solución':'Validar respuesta';
+ }
  if(gameStage==='results'&&mode==='turns'&&turnScoreState)renderTurnResults();
  if(gameStage==='group-form'&&groupEntries.length){$('groupEvaluationRows').innerHTML=players.map((p,i)=>`<div class="participant-score-card"><b>${esc(p)}</b><p>${esc(groupEntries[i]?.year||'')}</p></div>`).join('');}
  view('gameView');showStage(gameStage,true);
@@ -488,6 +492,11 @@ function showStage(name,fromBack=false){
 function backStage(){
  if(!stageStack.length)return;
  const prev=stageStack.pop();
+ if(prev==='turn-form'&&mode==='turns'&&revealed){
+  // La respuesta ya quedó cerrada: permitir avanzar, pero no editarla.
+  ['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=true});
+  $('validateTurnBtn').textContent='Ver resultados del turno';
+ }
  showStage(prev,true);
  $('stageBackBtn')?.classList.toggle('hidden',stageStack.length===0);
 }
@@ -519,7 +528,7 @@ async function nextTrack(){
  $('playState').textContent=demoMode?'Sin audio: artista y título son pistas. Adivina el año.':'Preparada para reproducir';
  $('playBtn')?.classList.toggle('hidden',demoMode);$('timer')?.classList.toggle('hidden',demoMode);document.querySelector('.progress')?.classList.toggle('hidden',demoMode);document.querySelector('.vinyl')?.classList.toggle('hidden',demoMode);
  $('playBtn').disabled=false;$('playBtn').textContent=`▶ Reproducir ${clipDuration} segundos`;updatePlaybackButtons('ready');$('revealBtn').disabled=false;$('revealBtn').textContent='Revelar respuesta';$('toAnswerBtn').disabled=false;
- $('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';$('roundResultsRows').innerHTML='';$('roundHistoryRows').innerHTML=roundHistory.map(h=>`<div class="history-line"><span>Ronda ${h.round} · ${esc(h.title)}</span><span>${h.summary}</span></div>`).join('');
+ $('guessArtist').value='';$('guessTitle').value='';$('guessYear').value='';['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=false});$('validateTurnBtn').textContent='Validar respuesta';$('roundResultsRows').innerHTML='';$('roundHistoryRows').innerHTML=roundHistory.map(h=>`<div class="history-line"><span>Ronda ${h.round} · ${esc(h.title)}</span><span>${h.summary}</span></div>`).join('');
  const participant=mode==='turns'?players[turn%players.length]:'Todos los participantes';$('currentParticipant').textContent=mode==='turns'?'Juega: '+participant:'Todos los participantes';
  $('playerTurn').textContent=current.title;$('playerArtist').textContent=current.artist;$('playerTurn').classList.toggle('hidden',!demoMode);$('playerArtist').classList.toggle('hidden',!demoMode);
  $('hiddenYear').textContent='????';$('hiddenYear').classList.toggle('hidden',!demoMode);
@@ -576,16 +585,25 @@ async function reveal(){
 function beginAnswerForm(){
  if(mode==='turns'){
   $('answerFormTitle').textContent='Tu respuesta';$('answerFormHint').textContent=demoMode?'Introduce únicamente el año de publicación.':'Introduce artista, título y año.';
+  if(!revealed){['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=false});$('validateTurnBtn').textContent='Validar respuesta';}
   $('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);$('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);showStage('turn-form');
  }else renderGroupEvaluation();
 }
 function validateTurn(){
+ if(revealed){
+  // La respuesta ya fue revelada: volver a mostrar la solución sin permitir editar.
+  setAnswerDetails();
+  showStage('reveal');
+  $('toAnswerBtn').textContent='Ver resultados del turno';
+  return;
+ }
  if(!String($('guessYear').value).trim())return showToast('Debes introducir el año.');
- if(revealed)return;
  revealed=true;
+ ['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=true});
  setAnswerDetails();
  showStage('reveal');
  $('toAnswerBtn').textContent='Ver resultados del turno';
+ $('validateTurnBtn').textContent='Ver resultados del turno';
 }
 function scoreTurn(){
  const p=players[turn%players.length],offline=demoMode,yp=yearScore($('guessYear').value);

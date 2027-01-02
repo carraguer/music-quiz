@@ -1,0 +1,6 @@
+MUSIC QUIZ v1.14.6
+
+- Eliminada la explicación «Pulsa una puntuación para consultar su desglose».
+- Compactada la tarjeta de resultados: encabezado, metadatos, filas, casillas y botón.
+- Ajustes adicionales para pantallas de poca altura.
+- Documento de diseño completo actualizado.

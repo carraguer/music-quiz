@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.14.8
+
+- Tras validar y revelar, los campos de respuesta quedan bloqueados.
+- Si se vuelve atrás al formulario, no se pueden cambiar las respuestas.
+- El botón permite volver a la solución y continuar a resultados.
+- El bloqueo se conserva al restaurar una partida guardada.
+- Documento de diseño completo actualizado.

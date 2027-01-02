@@ -1,0 +1,6 @@
+MUSIC QUIZ v1.14.7
+
+- «Ver resultados del turno» pasa debajo de la tarjeta de revelación.
+- El botón de avance usa estilo primario verde; «Etapa anterior» conserva estilo secundario.
+- Corregido el retroceso desde revelación al formulario individual: se reinicia el estado de revelación y se puede validar de nuevo.
+- Documento de diseño completo actualizado.

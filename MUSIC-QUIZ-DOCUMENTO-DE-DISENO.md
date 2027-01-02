@@ -201,3 +201,20 @@ El botón superior de Spotify ya no inicia un nuevo flujo OAuth cuando existe un
 ## Alineación del año y tamaño de portada — versión 1.14.5
 
 En la tarjeta de revelación, el campo editable del año queda centrado respecto al ancho de la tarjeta y al resto de la información. El botón de lupa se posiciona de forma independiente a la derecha, por lo que no desplaza el centro visual del año. La carátula aumenta de tamaño y se adapta a la altura disponible, conservando su formato cuadrado y los límites para evitar desplazamiento vertical.
+
+
+## Compactación de resultados de turno — versión 1.14.6
+
+Se elimina la frase de ayuda que explicaba que se puede pulsar una puntuación para consultar su desglose. La tarjeta de resultados reduce márgenes, tamaños tipográficos, espacios entre filas y tamaño del botón de clasificación. Se mantiene la respuesta introducida, la respuesta correcta, las casillas de aceptación manual y el desglose de puntos. El diseño adapta aún más estos elementos en pantallas de poca altura para minimizar el desplazamiento vertical.
+
+
+## Navegación de revelación y botones de avance — versión 1.14.7
+
+En el modo individual, el botón «Ver resultados del turno» se coloca inmediatamente debajo de la tarjeta de revelación y utiliza el estilo primario verde con texto blanco. Los botones que avanzan a la siguiente etapa usan el estilo primario; «Etapa anterior» mantiene el estilo secundario para distinguir la navegación hacia atrás.
+
+Se corrige la navegación desde la revelación de vuelta al formulario individual: al regresar a «Tu respuesta» se restablece el estado de revelación para que «Validar respuesta» vuelva a ejecutar la validación y avance otra vez a la pantalla de revelación, en lugar de quedar bloqueado por el indicador `revealed`.
+
+
+## Bloqueo de respuestas tras revelar — versión 1.14.8
+
+En el modo individual, una vez validada la respuesta y mostrada la solución, los campos de artista, título y año quedan bloqueados. Si se pulsa «Etapa anterior» para regresar al formulario, los datos siguen visibles pero no se pueden modificar. El botón cambia a «Ver solución» y permite volver a la pantalla de revelación para continuar el flujo normal hacia los resultados. El estado de bloqueo también se restaura al recuperar una partida guardada.

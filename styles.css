@@ -138,3 +138,42 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
  }
  .game-stage:has(#answerCard:not(.hidden)) .answer-year-search{left:calc(50% + 52px)}
 }
+
+/* v1.14.6: resultados de turno compactos para evitar scroll */
+#roundResults{
+  padding:clamp(10px,1.8vh,15px);
+  gap:clamp(5px,1vh,9px);
+  overflow:hidden;
+}
+#roundResults .section-title{margin:0 0 3px;gap:10px}
+#roundResults .section-title .step{width:42px;height:42px;flex:0 0 42px}
+#roundResults .section-title h2{font-size:clamp(19px,3.2vh,25px);line-height:1.12;margin:0}
+#roundResults .section-title p{display:none}
+#roundResults .result-song-meta{font-size:clamp(11px,1.8vh,14px);line-height:1.2;margin:0 0 4px}
+#roundResults .answer-result-line{
+  padding:clamp(5px,.9vh,8px) 0;
+  gap:6px;
+  font-size:clamp(12px,1.9vh,15px);
+  line-height:1.2;
+}
+#roundResults .answer-result-line>span:first-child{font-size:clamp(12px,1.9vh,15px)}
+#roundResults .answer-result-line small{font-size:clamp(10px,1.55vh,12px);line-height:1.15}
+#roundResults .answer-result-line b,
+#roundResults .answer-result-line strong{font-size:clamp(14px,2.2vh,18px)}
+#roundResults .manual-accept{font-size:clamp(10px,1.6vh,12px);gap:4px}
+#roundResults .manual-accept input{width:17px;height:17px;margin:0}
+#roundResults .answer-result-line.total{padding-top:8px;margin-top:1px}
+#roundResults #rankingBtn{padding:clamp(9px,1.5vh,13px);font-size:clamp(14px,2.1vh,17px);margin-top:5px}
+.game-stage:has(#roundResults:not(.hidden)){gap:6px;justify-content:center}
+.game-stage:has(#roundResults:not(.hidden)) #stageBackBtn{margin:0}
+@media(max-height:760px){
+ #roundResults{padding:9px 10px}
+ #roundResults .section-title .step{width:34px;height:34px;flex-basis:34px}
+ #roundResults .section-title h2{font-size:19px}
+ #roundResults .result-song-meta{font-size:11px}
+ #roundResults .answer-result-line{padding:4px 0;font-size:12px}
+ #roundResults .answer-result-line small{font-size:10px}
+ #roundResults .answer-result-line b,#roundResults .answer-result-line strong{font-size:14px}
+ #roundResults .answer-result-line.total{padding-top:6px}
+ #roundResults #rankingBtn{padding:8px;font-size:14px}
+}
