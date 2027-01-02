@@ -288,3 +288,8 @@ Todos los botones verdes de avance y el botón secundario «Etapa anterior» com
 - La partida guarda cronologías, aciertos, puntuaciones, participantes activos en desempate, canción y posición seleccionada para poder continuarla.
 
 - En revelación se puede corregir el año de publicación si Spotify muestra una fecha de reedición; la posición se recalcula con el año corregido. Si coincide con un año ya existente, suma el acierto sin duplicar la fecha en la cronología.
+
+
+## Rueda cronológica con validación entre límites — versión 1.15.1
+
+La rueda ya no muestra el intervalo completo como una etiqueta encima del botón. En su lugar, muestra hasta tres años en orden descendente por encima y hasta tres por debajo. Para un intervalo interior, el límite superior seleccionado queda inmediatamente encima del botón «VALIDAR» y el límite inferior inmediatamente debajo, de modo que la acción aparece físicamente entre los dos años que delimitan la posición. En los extremos se muestran las etiquetas «Antes de [año]» o «Después de [año]». Se conserva la navegación táctil vertical y el botón central.

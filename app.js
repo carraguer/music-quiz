@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.0';
+const APP_VERSION='1.15.1';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -589,7 +589,36 @@ async function reveal(){
 }
 function timelinePlayer(){const list=timelineActivePlayers.length?timelineActivePlayers:players;return list[turn%list.length]}
 function timelineIntervals(player){const ys=[...(timelineData[player]?.years||[])].sort((a,b)=>a-b);const out=[];out.push({label:`Antes de ${ys[0]}`,lo:null,hi:ys[0]});for(let i=0;i<ys.length-1;i++)out.push({label:`${ys[i]} — ${ys[i+1]}`,lo:ys[i],hi:ys[i+1]});out.push({label:`Después de ${ys[ys.length-1]}`,lo:ys[ys.length-1],hi:null});return out}
-function timelineRenderWheel(){const p=timelinePlayer();timelineCandidates=timelineIntervals(p);timelineChoice=Math.max(0,Math.min(timelineCandidates.length-1,timelineChoice));const c=timelineCandidates[timelineChoice];const before=timelineCandidates.slice(Math.max(0,timelineChoice-3),timelineChoice);const after=timelineCandidates.slice(timelineChoice+1,timelineChoice+4);const row=x=>`<button type="button" class="timeline-wheel-item" data-gap="${timelineCandidates.indexOf(x)}">${esc(x.label)}</button>`;const blanks=n=>Array.from({length:Math.max(0,3-n)},()=>'<span class="timeline-wheel-item timeline-wheel-blank">—</span>').join('');$('timelineWheelList').innerHTML=`<div class="timeline-wheel-side">${blanks(before.length)}${before.map(row).join('')}</div><div class="timeline-wheel-current">${esc(c.label)}</div><button type="button" id="timelineValidateCenter" class="timeline-center-btn">VALIDAR</button><div class="timeline-wheel-side">${after.map(row).join('')}${blanks(after.length)}</div>`;$('timelineWheelList').querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{timelineChoice=Number(b.dataset.gap);timelineRenderWheel();saveGame();});let sy=null;$('timelineWheelList').ontouchstart=e=>{sy=e.touches[0].clientY};$('timelineWheelList').ontouchend=e=>{if(sy===null)return;const dy=e.changedTouches[0].clientY-sy;if(Math.abs(dy)>18)timelineStep(dy<0?1:-1);sy=null};$('timelineWheelList').onwheel=e=>{e.preventDefault();timelineStep(e.deltaY>0?1:-1)};$('timelineSelected').textContent=`Cronología: ${(timelineData[p]?.years||[]).join(' · ')}`;$('timelineValidateCenter').onclick=validateTurn;}
+function timelineRenderWheel(){
+ const p=timelinePlayer();
+ const ys=[...(timelineData[p]?.years||[])].sort((x,y)=>x-y);
+ timelineCandidates=timelineIntervals(p);
+ timelineChoice=Math.max(0,Math.min(timelineCandidates.length-1,timelineChoice));
+ const i=timelineChoice;
+ // For an internal gap, show its upper boundary immediately above VALIDAR
+ // and its lower boundary immediately below it. The outer gaps use labels.
+ let above=[],below=[];
+ if(i===0){
+  above=[{label:`Antes de ${ys[0]}`,year:null}];
+  below=ys.slice(0,3).map(y=>({label:String(y),year:y}));
+ }else if(i===ys.length){
+  above=ys.slice(Math.max(0,ys.length-3)).reverse().map(y=>({label:String(y),year:y}));
+  below=[{label:`Después de ${ys[ys.length-1]}`,year:null}];
+ }else{
+  above=ys.slice(i,Math.min(ys.length,i+3)).reverse().map(y=>({label:String(y),year:y}));
+  below=ys.slice(Math.max(0,i-3),i).reverse().map(y=>({label:String(y),year:y}));
+ }
+ const pad=(arr)=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({label:'—',blank:true})));
+ above=pad(above); below=pad(below);
+ const row=x=>`<div class="timeline-wheel-item${x.blank?' timeline-wheel-blank':''}">${esc(x.label)}</div>`;
+ $('timelineWheelList').innerHTML=`<div class="timeline-wheel-side timeline-wheel-above">${above.map(row).join('')}</div><button type="button" id="timelineValidateCenter" class="timeline-center-btn">VALIDAR</button><div class="timeline-wheel-side timeline-wheel-below">${below.map(row).join('')}</div>`;
+ let sy=null;
+ $('timelineWheelList').ontouchstart=e=>{sy=e.touches[0].clientY};
+ $('timelineWheelList').ontouchend=e=>{if(sy===null)return;const dy=e.changedTouches[0].clientY-sy;if(Math.abs(dy)>18)timelineStep(dy<0?1:-1);sy=null};
+ $('timelineWheelList').onwheel=e=>{e.preventDefault();timelineStep(e.deltaY>0?1:-1)};
+ $('timelineSelected').textContent=`Cronología: ${ys.join(' · ')}`;
+ $('timelineValidateCenter').onclick=validateTurn;
+}
 function timelineStep(delta){timelineChoice=(timelineChoice+delta+timelineCandidates.length)%timelineCandidates.length;timelineRenderWheel();saveGame()}
 function timelineIsCorrect(year,interval){return Number.isInteger(Number(year))&&!!year&&((interval.lo===null&&year<=interval.hi)||(interval.hi===null&&year>=interval.lo)||(year>=interval.lo&&year<=interval.hi))}
 function beginAnswerForm(){

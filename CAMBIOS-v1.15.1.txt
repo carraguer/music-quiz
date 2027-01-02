@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.15.1
+
+- La rueda muestra años individuales en orden descendente por encima y por debajo del botón.
+- «VALIDAR» queda entre los dos años que delimitan el intervalo seleccionado.
+- En los extremos se muestra «Antes de» o «Después de» junto al año límite.
+- Se conserva el desplazamiento táctil vertical.
+- Documento de diseño completo actualizado.
