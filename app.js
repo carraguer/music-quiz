@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.6';
+const APP_VERSION='1.16.1';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -484,7 +484,7 @@ function showStage(name,fromBack=false){
  if(!fromBack&&gameStage!==name)stageStack.push(gameStage);
  gameStage=name;
  ['songPanel','revealBtn','toAnswerBtn','answerForm','answerCard','groupEvaluation','roundResults','leaderboardPanel','validateTurnBtn','confirmGroupBtn','rankingBtn','nextBtn'].forEach(id=>$(id)?.classList.add('hidden'));
- if(name==='song'){$('songPanel')?.classList.remove('hidden');$('revealBtn')?.classList.toggle('hidden',mode==='turns');$('toAnswerBtn')?.classList.toggle('hidden',mode!=='turns');}
+ if(name==='song'){$('songPanel')?.classList.remove('hidden');$('revealBtn')?.classList.toggle('hidden',mode==='turns'||mode==='timeline');$('toAnswerBtn')?.classList.toggle('hidden',mode!=='turns'&&mode!=='timeline');}
  if(name==='reveal'){$('answerCard')?.classList.remove('hidden');$('toAnswerBtn')?.classList.remove('hidden');}
  if(name==='turn-form'){$('answerForm')?.classList.remove('hidden');$('validateTurnBtn')?.classList.toggle('hidden',mode==='timeline');}
  if(name==='group-form'){$('groupEvaluation')?.classList.remove('hidden');$('confirmGroupBtn')?.classList.remove('hidden');}
@@ -541,8 +541,15 @@ async function nextTrack(){
  $('answerFormHint').textContent=demoMode?'Introduce únicamente el año de publicación.':'Introduce artista, título y año.';
  $('guessArtist').closest('label')?.classList.toggle('hidden',demoMode);$('guessTitle').closest('label')?.classList.toggle('hidden',demoMode);
  if($('leaderboardRows'))$('leaderboardRows').innerHTML=leaderboardHTML();stageStack=[];gameStage='song';showStage('song',true);
- if(mode==='turns'||mode==='timeline'){$('revealBtn').classList.add('hidden');$('toAnswerBtn').classList.remove('hidden');$('toAnswerBtn').textContent=demoMode?'Introducir respuesta':'Introducir respuesta';}
- else{$('revealBtn').classList.remove('hidden');$('toAnswerBtn').classList.add('hidden');}
+ if(mode==='turns'||mode==='timeline'){
+  $('revealBtn').classList.add('hidden');
+  $('toAnswerBtn').classList.remove('hidden');
+  $('toAnswerBtn').disabled=false;
+  $('toAnswerBtn').textContent='Introducir respuesta';
+ }else{
+  $('revealBtn').classList.remove('hidden');
+  $('toAnswerBtn').classList.add('hidden');
+ }
  document.querySelector('.vinyl')?.classList.remove('playing');
 }
 function updatePlaybackButtons(state){
@@ -639,7 +646,7 @@ function timelineStep(delta){
 function timelineIsCorrect(year,interval){return Number.isInteger(Number(year))&&!!year&&((interval.lo===null&&year<=interval.hi)||(interval.hi===null&&year>=interval.lo)||(year>=interval.lo&&year<=interval.hi))}
 function beginAnswerForm(){
  if(mode==='turns'||mode==='timeline'){
-  $('answerFormTitle').textContent='Tu respuesta';$('answerFormHint').textContent=mode==='timeline'?'Adivina artista y título; después coloca la canción en tu cronología.':'Introduce artista, título y año.';
+  $('answerFormTitle').textContent='Tu respuesta';$('answerFormHint').textContent=mode==='timeline'?'':'Introduce artista, título y año.';$('answerFormHint')?.classList.toggle('hidden',mode==='timeline');
   $('guessYearField')?.classList.toggle('hidden',mode==='timeline');$('timelineWheel')?.classList.toggle('hidden',mode!=='timeline');
   if(mode==='timeline'){const p=timelinePlayer();$('currentParticipant').textContent='Juega: '+p;timelineChoice=0;timelineRenderWheel();}
   if(!revealed){['guessArtist','guessTitle','guessYear'].forEach(id=>{$(id).disabled=false});$('validateTurnBtn').textContent='Validar respuesta';}
@@ -679,12 +686,38 @@ function scoreTurn(){
  turnScoreState={p,offline,artistAccepted:a,titleAccepted:t,yp,pa,pt,bonus,total,yearGuess:$('guessYear').value,artistGuess:$('guessArtist').value,titleGuess:$('guessTitle').value,applied:false};
  renderTurnResults();
 }
-function renderTimelineResults(){const p=timelinePlayer(),d=timelineData[p],r=d.last;if(!r)return;const s=scoreRows[p];const total=(r.artist?settings.artist:0)+(r.title?settings.title:0)+(r.correct?1:0);s.artist=d.artist;s.title=d.title;s.year=d.correct;s.total=d.artist+d.title+d.correct;$('resultSongMeta').textContent=`${current.title} · ${current.artist} · ${current.year}`;$('roundResultsRows').innerHTML=`<div class="answer-result-line"><span>Artista</span><b>${r.artist?'+'+settings.artist:'0'}</b></div><div class="answer-result-line"><span>Título</span><b>${r.title?'+'+settings.title:'0'}</b></div><div class="answer-result-line"><span>Posición cronológica</span><b>${r.correct?'ACIERTO':'FALLO'}</b></div><div class="answer-result-line"><span>Aciertos de ${esc(p)}</span><b>${d.correct}/${timelineTarget}</b></div><div class="answer-result-line"><span>Tu cronología</span><b>${d.years.join(' · ')}</b></div><div class="answer-result-line total"><strong>Puntos de artista/título</strong><strong>${(d.artist+d.title).toFixed(1)}</strong></div>`;renderLeaderboard();if(!r.applied){roundHistory.push({round,title:current.title,summary:`${esc(p)} · ${r.correct?'Acierto':'Fallo'} · ${d.correct}/${timelineTarget}`});r.applied=true;}saveGame()}
+function renderTimelineResults(){
+ const p=timelinePlayer(),d=timelineData[p],r=d.last;if(!r)return;
+ const s=scoreRows[p];
+ const artistPoints=r.artist?settings.artist:0,titlePoints=r.title?settings.title:0;
+ s.artist=d.artist;s.title=d.title;s.year=d.correct;s.total=d.correct;
+ $('resultSongMeta').textContent=`${current.title} · ${current.artist} · ${current.year}`;
+ $('roundResultsRows').innerHTML=`
+ <div class="answer-result-line timeline-manual-row"><span>Artista</span><span>${esc(r.artistGuess||'—')} <small>(real: ${esc(current.artist)})</small></span><label class="manual-accept"><input type="checkbox" id="timelineAcceptArtist" ${r.artist?'checked':''}> Aceptar</label><b>+${artistPoints}</b></div>
+ <div class="answer-result-line timeline-manual-row"><span>Título</span><span>${esc(r.titleGuess||'—')} <small>(real: ${esc(current.title)})</small></span><label class="manual-accept"><input type="checkbox" id="timelineAcceptTitle" ${r.title?'checked':''}> Aceptar</label><b>+${titlePoints}</b></div>
+ <div class="answer-result-line"><span>Posición cronológica</span><b>${r.correct?'ACIERTO':'FALLO'}</b></div>
+ <div class="answer-result-line"><span>Años acertados</span><b>${d.correct}/${timelineTarget}</b></div>
+ <div class="answer-result-line"><span>Tu cronología</span><b>${d.years.join(' · ')}</b></div>
+ <div class="answer-result-line total"><strong>Puntos de desempate</strong><strong>${(d.artist+d.title).toFixed(1)}</strong></div>`;
+ $('roundResultsRows').querySelectorAll('input[type=checkbox]').forEach(el=>el.addEventListener('change',()=>{
+   const key=el.id==='timelineAcceptArtist'?'artist':'title';
+   const old=r[key]?settings[key]:0;
+   r[key]=el.checked;
+   const next=r[key]?settings[key]:0;
+   d[key]=Math.max(0,(d[key]||0)-old+next);
+   d.roundPoints=Math.max(0,(d.roundPoints||0)-old+next);
+   scoreRows[p][key]=d[key];
+   renderTimelineResults();
+ }));
+ renderLeaderboard();
+ if(!r.applied){roundHistory.push({round,title:current.title,summary:`${esc(p)} · ${r.correct?'Acierto':'Fallo'} · ${d.correct}/${timelineTarget}`});r.applied=true;}
+ saveGame();
+}
 function timelineCheckWinner(){
  if(timelineTiebreak){const list=timelineActivePlayers;const maxHits=Math.max(...list.map(p=>timelineData[p].roundHits||0));const byHits=list.filter(p=>(timelineData[p].roundHits||0)===maxHits);if(maxHits>0&&byHits.length===1){timelineWon=byHits[0];finishTimeline();return true;}const maxPts=Math.max(...list.map(p=>timelineData[p].roundPoints||0));const byPts=list.filter(p=>(timelineData[p].roundPoints||0)===maxPts);if(byPts.length===1){timelineWon=byPts[0];finishTimeline();return true;}list.forEach(p=>{timelineData[p].roundHits=0;timelineData[p].roundPoints=0});return false;}
  const reached=players.filter(p=>(timelineData[p]?.correct||0)>=timelineTarget);if(!reached.length)return false;if(reached.length===1){timelineWon=reached[0];finishTimeline();return true;}const best=Math.max(...reached.map(p=>timelineData[p].artist+timelineData[p].title));const tied=reached.filter(p=>timelineData[p].artist+timelineData[p].title===best);if(tied.length===1){timelineWon=tied[0];finishTimeline();return true;}timelineActivePlayers=tied;timelineTiebreak=true;tied.forEach(p=>{timelineData[p].roundHits=0;timelineData[p].roundPoints=0});turn=0;showToast('Desempate: continúan únicamente '+tied.join(' y '));return false;
 }
-function finishTimeline(){localStorage.removeItem(SAVE_KEY);updateContinueButton();view('finishView');$('finalRows').innerHTML=(timelineWon?`<h2>Ganador: ${esc(timelineWon)}</h2>`:'<h2>Playlist agotada · sin ganador</h2>')+players.map(p=>`<div class="leader-row"><span>${esc(p)}</span><b>${timelineData[p].correct} aciertos · ${(timelineData[p].artist+timelineData[p].title).toFixed(1)} puntos</b></div>`).join('')}
+function finishTimeline(){localStorage.removeItem(SAVE_KEY);updateContinueButton();view('finishView');$('finalRows').innerHTML=(timelineWon?`<h2>Ganador: ${esc(timelineWon)}</h2>`:'<h2>Playlist agotada · sin ganador</h2>')+players.map(p=>`<div class="leader-row"><span>${esc(p)}</span><b>${timelineData[p].correct} años acertados · ${(timelineData[p].artist+timelineData[p].title).toFixed(1)} puntos de desempate</b></div>`).join('')}
 function renderTurnResults(){
  const r=turnScoreState;if(!r)return;
  const artistRow=r.offline?'':`<div class="answer-result-line"><span>Artista</span><span>${esc(r.artistGuess||'—')} <small>(real: ${esc(current.artist)})</small></span><label class="manual-accept"><input type="checkbox" id="acceptArtist" ${r.artistAccepted?'checked':''}> Aceptar</label><b>+${r.artistAccepted?settings.artist:0}</b></div>`;
@@ -717,7 +750,12 @@ function confirmGroup(){
  const results=[];players.forEach((p,i)=>{const e=groupEntries[i],a=!demoMode&&e.artist,t=!demoMode&&e.title,y=Number(e.year),yp=yearScore(y),bonus=!demoMode&&a&&t&&y===current.year&&!!current.year?settings.bonus:0,pa=a?settings.artist:0,pt=t?settings.title:0,total=pa+pt+yp+bonus,s=scoreRows[p];s.artist+=pa;s.title+=pt;s.year+=yp;s.bonus+=bonus;s.total+=total;const parts=[...(demoMode?[]:[['Artista',pa],['Título',pt]]),['Año',yp],...(demoMode?[]:[['Bonus',bonus]])];results.push({p,total,breakdown:parts.map(([k,v])=>`${k}: ${v>=0?'+':''}${v}`).join(' · ')});});
  $('roundResultsRows').innerHTML=results.map(r=>`<button class="result-total" data-breakdown="${esc(r.breakdown)}"><span>${esc(r.p)}</span><strong>${r.total>=0?'+':''}${r.total} puntos</strong><small>Pulsa para ver desglose</small></button>`).join('');roundHistory.push({round,title:current.title,summary:results.map(r=>`${esc(r.p)} ${r.total>=0?'+':''}${r.total}`).join(' · ')});renderLeaderboard();showStage('results');saveGame();
 }
-function leaderboardHTML(){return Object.entries(scoreRows).sort((a,b)=>b[1].total-a[1].total).map(([name,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(name)}</span><span class="leader-score">${s.total} pts</span></div>`).join('')}
+function leaderboardHTML(){
+ return Object.entries(scoreRows).sort((a,b)=>mode==='timeline'
+  ? (b[1].year-a[1].year)||((b[1].artist+b[1].title)-(a[1].artist+a[1].title))
+  : b[1].total-a[1].total)
+  .map(([name,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(name)}</span><span class="leader-score">${mode==='timeline'?`${s.year} años · ${(s.artist+s.title).toFixed(1)} pts desempate`:`${s.total} pts`}</span></div>`).join('');
+}
 function renderLeaderboard(){if($('leaderboardRows'))$('leaderboardRows').innerHTML=leaderboardHTML()}
 function finish(){if(mode==='timeline'){finishTimeline();return}localStorage.removeItem(SAVE_KEY);updateContinueButton();view('finishView');const sorted=Object.entries(scoreRows).sort((a,b)=>b[1].total-a[1].total);$('finalRows').innerHTML=sorted.map(([n,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(n)}</span><b>${s.total} pts</b></div>`).join('')}
 renderDemoFilters();

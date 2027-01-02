@@ -326,3 +326,25 @@ Los espacios vacíos de la rueda se sitúan en los extremos exteriores, nunca en
 - En resultados de ronda, artista y título incluyen casillas de aceptación manual. Se pueden marcar o desmarcar tras ver la solución; los puntos de ambos conceptos se actualizan en el marcador de desempate.
 - El resultado cronológico se mantiene separado: acertar la posición suma un año acertado e incorpora el año a la cronología.
 - En clasificación y resultados generales se muestra primero el número de años acertados y después los puntos de artista/título, identificados como puntos de desempate. Estos puntos no sustituyen ni se suman al número de aciertos.
+
+
+## Revisión integral del flujo de etapas — versión 1.16.1
+
+Se fija el flujo de etapas por modalidad y se hace explícita la visibilidad de la acción principal en cada nueva canción.
+
+### Sin Spotify — modo grupal
+Canción (artista y título visibles, año oculto) → Revelar solución → Introducir respuestas de todos → Resultados de ronda → Clasificación general → Siguiente canción.
+
+### Sin Spotify — modo por turnos
+Canción (artista y título visibles, año oculto) → Introducir año → Revelar solución → Resultados del turno → Clasificación general → Siguiente canción.
+
+### Spotify — modo grupal
+Canción y fragmento ocultando metadatos → Revelar solución → Introducir respuestas de todos → Resultados de ronda → Clasificación general → Siguiente canción.
+
+### Spotify — modo por turnos
+Canción y fragmento ocultando metadatos → Introducir artista, título y año → Revelar solución → Resultados del turno (aceptación manual de artista/título) → Clasificación general → Siguiente canción.
+
+### Spotify — Línea del tiempo
+Canción y fragmento → Introducir artista y título y seleccionar intervalo en la rueda → Validar (revela la solución y registra el acierto cronológico) → Resultados de ronda (aceptación manual de artista/título, cuyos puntos solo sirven para desempate) → Clasificación general (años acertados primero, puntos de desempate después) → Siguiente canción/jugador → vuelve a Canción.
+
+En cada nueva canción se reinicia la pila de etapas, se limpia el estado de respuesta anterior, se habilita el botón «Introducir respuesta» para los modos individuales y se oculta «Revelar» en esos modos. En el modo grupal se muestra «Revelar» y la entrada de respuestas se ofrece después de revelar. Esto evita que el estado visual de una canción anterior oculte el formulario de la siguiente.

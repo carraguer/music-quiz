@@ -1,0 +1,8 @@
+MUSIC QUIZ v1.16.1
+
+- Revisada la visibilidad y transición de etapas en todos los modos.
+- En Línea del tiempo, cada nueva canción vuelve a mostrar «Introducir respuesta».
+- Eliminada la explicación bajo «Tu respuesta» en Línea del tiempo.
+- Añadida aceptación manual de artista y título en resultados de Línea del tiempo.
+- La clasificación muestra años acertados antes que puntos de desempate.
+- Documento de diseño completo actualizado con el flujo de cada modalidad.
