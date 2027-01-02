@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.5';
+const APP_VERSION='1.15.6';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -614,8 +614,9 @@ function timelineRenderWheel(){
    below=ys.filter(y=>y<=older).sort((x,y)=>y-x).slice(0,3)
      .map(year=>item(year,year===older));
  }
- const fill=arr=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
- above=fill(above); below=fill(below);
+ const fillAbove=arr=>arr.length>=3?arr:Array.from({length:3-arr.length},()=>({blank:true})).concat(arr);
+ const fillBelow=arr=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
+ above=fillAbove(above); below=fillBelow(below);
  const row=x=>x.blank
    ? '<div class="timeline-wheel-item timeline-wheel-blank">···</div>'
    : `<div class="timeline-wheel-item${x.boundary?' timeline-wheel-boundary':''}">${x.year}</div>`;

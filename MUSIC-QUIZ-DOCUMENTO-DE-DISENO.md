@@ -313,3 +313,8 @@ Se corrige la selección de los elementos visibles para que los años de context
 ## Topes y orden cronológico estable de la rueda — versión 1.15.5
 
 La rueda deja de funcionar de forma circular: al alcanzar el primer o último intervalo, los gestos y la rueda del ratón no avanzan más allá del extremo. La representación se calcula siempre desde la cronología ordenada ascendentemente y se presenta visualmente en orden descendente. Para un intervalo interior, los años más recientes aparecen arriba y el límite superior queda como último elemento antes del botón; debajo aparecen el límite inferior y los años anteriores en orden descendente. En el extremo anterior, el año más antiguo queda inmediatamente encima del botón; en el extremo posterior, el año más reciente queda inmediatamente debajo. Los años de contexto no cruzan el botón ni cambian de lado al navegar.
+
+
+## Eliminación de huecos entre años y límites seleccionados — versión 1.15.6
+
+Los espacios vacíos de la rueda se sitúan en los extremos exteriores, nunca entre un año de contexto y el año límite recuadrado que queda junto a «VALIDAR». En la zona superior, los huecos se colocan antes de los años de contexto; en la zona inferior, después de los años de contexto. Así, los años visibles quedan agrupados junto al botón sin huecos intermedios.

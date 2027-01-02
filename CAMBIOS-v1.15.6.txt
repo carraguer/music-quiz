@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.15.6
+
+- Los espacios vacíos se desplazan a los extremos exteriores de la rueda.
+- No quedan huecos entre los años de contexto y los límites recuadrados junto a VALIDAR.
+- Documento de diseño completo actualizado.
