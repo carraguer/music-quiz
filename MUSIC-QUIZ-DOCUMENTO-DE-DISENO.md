@@ -182,3 +182,10 @@ En la pantalla de revelación de la respuesta:
 - La edición del año sigue actualizando el año correcto de la canción y se utiliza para calcular los resultados.
 
 La lupa realiza una búsqueda externa; no valida ni cambia automáticamente el año. El usuario confirma el año correcto editando el campo.
+
+
+## Persistencia y reconexión de Spotify — versión 1.14.3
+
+La autorización de Spotify (token de acceso, vencimiento y token de renovación) se conserva en almacenamiento local para que pueda recuperarse después de cerrar por completo el navegador o la PWA. Al abrir de nuevo la aplicación se restaura la autorización, se renueva el token de acceso cuando sea necesario y se vuelve a cargar el SDK de Spotify para crear un nuevo reproductor/dispositivo. La partida guardada se puede continuar sin depender de que el dispositivo anterior siga vivo.
+
+El token de renovación se conserva cuando Spotify no devuelve uno nuevo durante una renovación. La restauración del reproductor es asíncrona: el SDK debe emitir el evento «ready» antes de que pueda reproducirse audio. Si la autorización ha sido revocada o Spotify no permite renovar el token, será necesario volver a autorizar la cuenta desde el botón de conexión.

@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.14.3
+
+- Tokens de Spotify persistidos en localStorage para sobrevivir al cierre completo de navegador/PWA.
+- Recuperación de token de acceso y renovación automática al iniciar.
+- El SDK de Spotify vuelve a cargarse y crea un nuevo reproductor/dispositivo al restaurar la aplicación.
+- Se conserva el refresh token anterior si la respuesta de renovación no incluye uno nuevo.
+- Documento de diseño completo actualizado.

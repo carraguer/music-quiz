@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.14.2';
+const APP_VERSION='1.14.3';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -36,8 +36,8 @@ function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).re
 async function sha256(s){return b64url(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
 async function connect(){if(!CFG.clientId){const id=prompt('Introduce el Client ID de tu aplicación de Spotify (Developer Dashboard):');if(!id)return;CFG.clientId=id.trim();localStorage.setItem('mq_client_id',CFG.clientId)}const verifier=b64url(crypto.getRandomValues(new Uint8Array(64)));sessionStorage.setItem('mq_verifier',verifier);const challenge=await sha256(verifier);const state=b64url(crypto.getRandomValues(new Uint8Array(16)));sessionStorage.setItem('mq_state',state);const p=new URLSearchParams({client_id:CFG.clientId,response_type:'code',redirect_uri:CFG.redirectUri,code_challenge_method:'S256',code_challenge:challenge,state,scope:CFG.scopes.join(' ')});location.href='https://accounts.spotify.com/authorize?'+p}
 async function exchangeCode(){const q=new URLSearchParams(location.search),code=q.get('code'),state=q.get('state');if(!code)return;if(state!==sessionStorage.getItem('mq_state'))throw Error('La verificación de Spotify no coincide.');const body=new URLSearchParams({client_id:CFG.clientId,grant_type:'authorization_code',code,redirect_uri:CFG.redirectUri,code_verifier:sessionStorage.getItem('mq_verifier')});const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const d=await r.json();if(!r.ok)throw Error(d.error_description||'No se pudo completar el acceso a Spotify.');saveToken(d);history.replaceState({},'',location.pathname)}
-function saveToken(d){token=d.access_token;tokenExpiry=Date.now()+d.expires_in*1000;sessionStorage.setItem('mq_token',token);sessionStorage.setItem('mq_expiry',String(tokenExpiry));if(d.refresh_token)sessionStorage.setItem('mq_refresh',d.refresh_token)}
-async function refreshToken(){const rt=sessionStorage.getItem('mq_refresh');if(!rt)throw Error('La sesión de Spotify ha caducado. Vuelve a conectar.');const body=new URLSearchParams({client_id:CFG.clientId,grant_type:'refresh_token',refresh_token:rt});const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const d=await r.json();if(!r.ok)throw Error(d.error_description||'No se pudo renovar la sesión.');saveToken(d)}
+function saveToken(d){token=d.access_token;tokenExpiry=Date.now()+d.expires_in*1000;localStorage.setItem('mq_token',token);localStorage.setItem('mq_expiry',String(tokenExpiry));if(d.refresh_token)localStorage.setItem('mq_refresh',d.refresh_token)}
+async function refreshToken(){const rt=localStorage.getItem('mq_refresh')||sessionStorage.getItem('mq_refresh');if(!rt)throw Error('La sesión de Spotify ha caducado. Vuelve a conectar.');const body=new URLSearchParams({client_id:CFG.clientId,grant_type:'refresh_token',refresh_token:rt});const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const d=await r.json();if(!r.ok)throw Error(d.error_description||'No se pudo renovar la sesión.');saveToken(d)}
 async function api(path,opts={}){if(!token||Date.now()>tokenExpiry-30000)await refreshToken();const r=await fetch('https://api.spotify.com/v1'+path,{...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(opts.headers||{})}});if(r.status===204)return null;const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error?.message||`Spotify API: ${r.status}`);return d}
 async function loadPlaylists(){const sel=$('playlistSelect');sel.innerHTML='<option value="">Cargando playlists…</option>';let all=[],url='/me/playlists?limit=50';while(url){const d=await api(url);all.push(...(d.items||[]));url=d.next?d.next.replace('https://api.spotify.com/v1',''):null}playlists=all;sel.innerHTML='<option value="">Selecciona una playlist…</option>'+all.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${p.items?.total??p.tracks?.total??'?'})</option>`).join('')}
 function playlistId(s){const m=s.match(/playlist\/([a-zA-Z0-9]+)/);return m?.[1]||s.trim()}
@@ -590,6 +590,33 @@ $('clipMode')?.addEventListener('change',configureClip);$('clipDuration')?.addEv
 ['guessArtist','guessTitle','guessYear'].forEach(id=>$(id)?.addEventListener('input',saveGame));$('confirmGroupBtn').onclick=confirmGroup;$('rankingBtn').onclick=()=>showStage('ranking');$('nextBtn').onclick=async()=>{turn++;await nextTrack()};$('roundResultsRows').addEventListener('click',e=>{const b=e.target.closest('[data-breakdown]');if(b)showToast(b.dataset.breakdown)});$('backBtn').onclick=()=>{stopTimer();pausePlayback();saveGame();view('homeView');updateContinueButton()};$('newGameBtn').onclick=()=>{view('homeView');updateContinueButton()};
 $('newGameHomeBtn').onclick=()=>view('setupView');
 $('continueGameBtn').onclick=resumeSavedGame;
-(async()=>{try{const q=new URLSearchParams(location.search);if(q.has('error'))throw Error('Spotify no ha autorizado la conexión.');if(q.has('code'))await exchangeCode();token=sessionStorage.getItem('mq_token')||token;tokenExpiry=Number(sessionStorage.getItem('mq_expiry'))||tokenExpiry;if(token&&Date.now()<tokenExpiry){$('spotifyState').textContent='Conectando…';$('connectBtn').textContent='Spotify conectado';const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.body.appendChild(s);await loadPlaylists().catch(e=>showToast(e.message));$('spotifyState').textContent='Cuenta autorizada · iniciando reproductor';$('spotifyState')?.classList.add('ok')}}catch(e){showToast(e.message)}})();
+(async()=>{try{
+ const q=new URLSearchParams(location.search);
+ if(q.has('error'))throw Error('Spotify no ha autorizado la conexión.');
+ if(q.has('code'))await exchangeCode();
+ // Persistir autorización entre cierres completos del navegador/PWA.
+ token=localStorage.getItem('mq_token')||sessionStorage.getItem('mq_token')||token;
+ tokenExpiry=Number(localStorage.getItem('mq_expiry')||sessionStorage.getItem('mq_expiry'))||tokenExpiry;
+ const storedRefresh=localStorage.getItem('mq_refresh')||sessionStorage.getItem('mq_refresh');
+ if(token&&Date.now()>=tokenExpiry-30000&&storedRefresh)await refreshToken();
+ if(token&&Date.now()<tokenExpiry){
+  $('spotifyState').textContent='Conectando…';$('connectBtn').textContent='Spotify conectado';
+  if(!window.Spotify){
+   const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';
+   s.onerror=()=>{$('spotifyState').textContent='No se pudo cargar Spotify';showToast('No se pudo cargar el reproductor de Spotify. Comprueba la conexión y recarga la aplicación.')};
+   document.body.appendChild(s);
+  }else initPlayer();
+  await loadPlaylists().catch(e=>{console.warn('No se pudieron cargar las playlists al restaurar Spotify:',e);});
+  $('spotifyState').textContent='Cuenta autorizada · iniciando reproductor';
+  $('spotifyState')?.classList.add('ok');
+ }else if(storedRefresh){
+  $('spotifyState').textContent='Renovando conexión con Spotify…';
+  await refreshToken();
+  const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.body.appendChild(s);
+  await loadPlaylists().catch(e=>console.warn(e));
+ }else{
+  $('spotifyState').textContent='Conecta Spotify para reproducir';
+ }
+ }catch(e){console.error('No se pudo restaurar Spotify:',e);$('spotifyState').textContent='Spotify necesita reconexión';showToast('No se pudo restaurar la conexión con Spotify: '+e.message)}})();
 setSourceMode('offline');updateContinueButton();window.addEventListener('pagehide',saveGame);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveGame()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
