@@ -1,0 +1,6 @@
+MUSIC QUIZ v1.14.13
+
+- Botones verdes de avance movidos fuera de tarjetas y formularios.
+- Visibilidad de botones sincronizada con la etapa activa.
+- Evita que el contenedor del formulario recorte el botón de avance.
+- Documento de diseño completo actualizado.

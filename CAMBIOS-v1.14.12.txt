@@ -1,0 +1,6 @@
+MUSIC QUIZ v1.14.12
+
+- Ajustado el alto de la tarjeta de resultados para que el botón verde de avance se vea completo.
+- Compactados encabezado, metadatos y separación entre filas para reservar espacio al botón.
+- El botón de avance no se contrae ni se recorta.
+- Documento de diseño completo actualizado.

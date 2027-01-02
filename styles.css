@@ -253,3 +253,72 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
   width:100%;
   margin:0;
 }
+
+/* v1.14.12: reservar espacio para que el botón de resultados quede completo */
+.game-stage:has(#roundResults:not(.hidden)) #roundResults{
+  justify-content:flex-start;
+  gap:clamp(4px,.8vh,7px);
+  padding:clamp(10px,1.5vh,14px) clamp(12px,2vw,18px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .section-title{
+  flex:0 0 auto;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .section-title h2{
+  font-size:clamp(20px,3vh,24px);
+  line-height:1.08;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .result-song-meta{
+  flex:0 0 auto;
+  font-size:clamp(12px,1.8vh,14px);
+  line-height:1.15;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line{
+  flex:0 1 auto;
+  padding:clamp(4px,.75vh,7px) 0;
+  gap:4px;
+  line-height:1.15;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line small{
+  line-height:1.1;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line.total{
+  flex:0 0 auto;
+  padding-top:clamp(5px,.9vh,8px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults #rankingBtn{
+  display:block;
+  visibility:visible;
+  position:relative;
+  flex:0 0 auto;
+  min-height:48px;
+  margin:clamp(3px,.6vh,6px) 0 0;
+  padding:10px 12px;
+}
+@media(max-height:760px){
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults{
+  padding:9px 11px;
+  gap:4px;
+ }
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line{
+  padding:4px 0;
+ }
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults .section-title h2{
+  font-size:20px;
+ }
+}
+
+/* v1.14.13: acciones verdes fuera de las tarjetas/formularios */
+.game-stage>#validateTurnBtn,
+.game-stage>#confirmGroupBtn,
+.game-stage>#rankingBtn,
+.game-stage>#nextBtn{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  min-height:50px;
+  margin:0;
+}
+.game-stage>#validateTurnBtn.hidden,
+.game-stage>#confirmGroupBtn.hidden,
+.game-stage>#rankingBtn.hidden,
+.game-stage>#nextBtn.hidden{display:none!important}

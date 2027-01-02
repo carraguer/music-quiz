@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.14.11';
+const APP_VERSION='1.14.13';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -479,13 +479,13 @@ function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
 function showStage(name,fromBack=false){
  if(!fromBack&&gameStage!==name)stageStack.push(gameStage);
  gameStage=name;
- ['songPanel','revealBtn','toAnswerBtn','answerForm','answerCard','groupEvaluation','roundResults','leaderboardPanel'].forEach(id=>$(id)?.classList.add('hidden'));
+ ['songPanel','revealBtn','toAnswerBtn','answerForm','answerCard','groupEvaluation','roundResults','leaderboardPanel','validateTurnBtn','confirmGroupBtn','rankingBtn','nextBtn'].forEach(id=>$(id)?.classList.add('hidden'));
  if(name==='song'){$('songPanel')?.classList.remove('hidden');$('revealBtn')?.classList.toggle('hidden',mode==='turns');$('toAnswerBtn')?.classList.toggle('hidden',mode!=='turns');}
  if(name==='reveal'){$('answerCard')?.classList.remove('hidden');$('toAnswerBtn')?.classList.remove('hidden');}
- if(name==='turn-form'){$('answerForm')?.classList.remove('hidden');}
- if(name==='group-form'){$('groupEvaluation')?.classList.remove('hidden');}
- if(name==='results'){$('roundResults')?.classList.remove('hidden');}
- if(name==='ranking'){$('leaderboardPanel')?.classList.remove('hidden');}
+ if(name==='turn-form'){$('answerForm')?.classList.remove('hidden');$('validateTurnBtn')?.classList.remove('hidden');}
+ if(name==='group-form'){$('groupEvaluation')?.classList.remove('hidden');$('confirmGroupBtn')?.classList.remove('hidden');}
+ if(name==='results'){$('roundResults')?.classList.remove('hidden');$('rankingBtn')?.classList.remove('hidden');}
+ if(name==='ranking'){$('leaderboardPanel')?.classList.remove('hidden');$('nextBtn')?.classList.remove('hidden');}
  $('stageBackBtn')?.classList.toggle('hidden',stageStack.length===0);
  saveGame();
 }

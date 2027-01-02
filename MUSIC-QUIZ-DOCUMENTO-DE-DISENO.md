@@ -233,3 +233,13 @@ La tarjeta de resultados de la ronda individual ocupa el espacio vertical dispon
 ## Posición del botón «Etapa anterior» — versión 1.14.11
 
 El botón «Etapa anterior» se coloca al final del contenedor de etapas, debajo del contenido y de los controles de avance, y se muestra en todas las etapas cuando existe una etapa previa en el historial, incluida la revelación. Se mantiene oculto únicamente cuando no hay una etapa anterior a la que regresar.
+
+
+## Visibilidad completa del botón de resultados — versión 1.14.12
+
+Se ajusta la distribución vertical de la tarjeta de resultados individuales para reservar espacio explícito al botón verde de avance. Se compactan ligeramente el encabezado, los metadatos de canción y los espacios entre filas, manteniendo el tamaño legible de respuestas y puntuaciones. El botón de avance no se contrae ni queda recortado por el contenedor.
+
+
+## Botones de avance fuera de las tarjetas — versión 1.14.13
+
+Los botones verdes que avanzan de etapa se sitúan fuera de las tarjetas y formularios, como controles hermanos dentro del contenedor de etapas: «Validar respuesta», «Validar respuestas», «Ver clasificación total» y «Siguiente canción». La lógica de visibilidad se sincroniza con la etapa activa. Esto evita que el desbordamiento o el alto interno de una tarjeta recorte los botones y permite que permanezcan completos y accesibles. «Etapa anterior» sigue al final del contenedor.
