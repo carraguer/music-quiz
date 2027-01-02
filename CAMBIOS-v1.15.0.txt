@@ -1,0 +1,11 @@
+MUSIC QUIZ v1.15.0
+
+- Nueva modalidad individual «Línea del tiempo» para Spotify → Mi playlist.
+- Usa la playlist completa en orden aleatorio; excluye y comunica canciones sin año de publicación disponible.
+- Dos años iniciales aleatorios por participante entre 1980 y 2010.
+- Rueda táctil para elegir antes/entre/después de los años de la cronología personal.
+- El año se incorpora a la cronología solo cuando la posición es correcta; los límites cuentan como acierto.
+- Puntuación de artista y título con los valores configurados.
+- Objetivo de aciertos configurable, desempate por puntos y rondas adicionales entre empatados.
+- Estado de cronologías y desempate incluido en el guardado de partida.
+- Documento de diseño completo actualizado.

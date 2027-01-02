@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101510"><meta name="description" content="Concurso musical con Spotify: escucha, adivina y puntúa.">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.14.15">
+  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.15.0">
 </head>
 <body>
 <header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>MUSIC QUIZ</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
@@ -44,7 +44,7 @@
       <div id="spotifyFiltersInfo" class="hint hidden">Se buscarán canciones en el catálogo de Spotify. Algunos filtros requieren metadatos complementarios y se aplican cuando están disponibles.</div>
     </div>
     <div class="section-title space-top"><span class="step">02</span><div><h2>Modalidad</h2><p>Elige cómo vais a jugar.</p></div></div>
-    <div class="mode-grid"><button class="mode-card selected" data-mode="turns"><span class="mode-icon">♟</span><b>Por turnos</b><small>Un participante por canción. Todos aparecen en el marcador.</small></button><button class="mode-card" data-mode="group"><span class="mode-icon">♬</span><b>Grupal</b><small>Todos responden y se evalúa individualmente a cada uno.</small></button></div>
+    <div class="mode-grid"><button class="mode-card selected" data-mode="turns"><span class="mode-icon">♟</span><b>Por turnos</b><small>Un participante por canción. Todos aparecen en el marcador.</small></button><button class="mode-card" data-mode="group"><span class="mode-icon">♬</span><b>Grupal</b><small>Todos responden y se evalúa individualmente a cada uno.</small></button><button class="mode-card" data-mode="timeline"><span class="mode-icon">↕</span><b>Línea del tiempo</b><small>Encaja cada canción en tu cronología personal hasta alcanzar el objetivo.</small></button></div><div id="timelineConfig" class="timeline-config hidden"><label class="field-label" for="timelineTarget">Aciertos necesarios para ganar</label><input id="timelineTarget" class="input" type="number" min="1" max="100" value="10"></div>
     <div id="playersSetup"><div class="section-title space-top"><span class="step">03</span><div><h2>Participantes</h2><p>Añade a todos los jugadores. Se mostrarán en el marcador en ambas modalidades.</p></div></div><div class="field-row"><input id="playerName" class="input" placeholder="Nombre del participante"><button id="addPlayerBtn" class="btn btn-secondary">Añadir</button></div><div id="playersList" class="chips"></div><p id="participantCount" class="hint">0 participantes</p></div><p id="modeDescription" class="hint">Cada canción corresponde a una persona.</p>
     <div class="section-title space-top"><span class="step">04</span><div><h2>Puntuación</h2><p>Personaliza los puntos de cada categoría.</p></div></div>
     <div class="score-config">
@@ -92,7 +92,7 @@
       <div id="hiddenYear" class="hidden-year">????</div>
     </div>
     <button id="revealBtn" class="btn btn-secondary btn-large game-action" disabled>Revelar respuesta</button>
-    <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2 id="answerFormTitle">Tu respuesta</h2><p id="answerFormHint">Introduce los datos solicitados.</p></div></div><div id="answerFields"><label class="artist-field">Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label class="title-field">Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div></div>
+    <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2 id="answerFormTitle">Tu respuesta</h2><p id="answerFormHint">Introduce los datos solicitados.</p></div></div><div id="answerFields"><label class="artist-field">Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label class="title-field">Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label id="guessYearField">Año (obligatorio)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div><div id="timelineWheel" class="timeline-wheel hidden"><div class="timeline-wheel-title">ELIGE DÓNDE ENCAJA EL AÑO</div><div id="timelineWheelList" class="timeline-wheel-list" aria-label="Posiciones cronológicas"></div><div id="timelineSelected" class="timeline-selected">Selecciona una posición</div></div></div>
     <button id="validateTurnBtn" class="btn btn-primary btn-large hidden">Validar respuesta</button>
     <div id="answerCard" class="panel answer-card hidden"><div class="eyebrow">LA RESPUESTA ERA</div><p class="answer-artist" id="answerArtist">Artista</p><h2 id="answerTitle">Título</h2><div class="answer-year-row"><input class="answer-year input" id="answerYear" type="number" inputmode="numeric" min="1800" max="2100" step="1" aria-label="Año correcto de publicación" title="Puedes corregir el año; se utilizará para calcular los puntos"><button id="searchOriginalYearBtn" class="answer-year-search" type="button" aria-label="Buscar el año original de la canción" title="Buscar el año original"><span aria-hidden="true">⌕</span></button></div><div class="answer-cover" id="answerCover">♫</div>
     </div>
@@ -110,5 +110,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
-<script src="app.js?v=1.14.15"></script>
+<script src="app.js?v=1.15.0"></script>
 </body></html>

@@ -253,3 +253,38 @@ Se aumenta el tamaño de los subtítulos y la tipografía de las etiquetas del f
 ## Homogeneización de botones de navegación — versión 1.14.15
 
 Todos los botones verdes de avance y el botón secundario «Etapa anterior» comparten las mismas dimensiones: ancho completo, altura fija de 50 px, padding horizontal uniforme, radio de borde, tamaño de texto y alineación centrada. De este modo, los controles de avanzar y volver tienen el mismo tamaño visual en todas las etapas y dispositivos.
+
+## Nueva modalidad «Línea del tiempo» — versión 1.15.0
+
+### Configuración
+- Nueva modalidad individual disponible con Spotify y «Mi playlist».
+- Se utiliza la playlist completa, en orden aleatorio, sin aplicar el límite de canciones por jugador de los filtros de catálogo.
+- Se configura el número de aciertos necesarios para ganar (valor inicial: 10).
+- Cada participante recibe dos años distintos, elegidos aleatoriamente entre 1980 y 2010 inclusive. Cada participante conserva su propia cronología.
+
+### Turno
+- Se reproduce el fragmento Spotify de la canción y se identifica al participante activo.
+- El formulario pide artista y título; no pide escribir un año.
+- Debajo se muestra una rueda táctil de posiciones cronológicas: antes del primer año, entre dos años consecutivos o después del último.
+- La posición central se puede cambiar tocando las posiciones vecinas o deslizando verticalmente. El botón verde «Validar» ocupa el centro de la rueda; las referencias superiores e inferiores usan el mismo estilo tipográfico.
+- Al validar se revela la canción y se comprueba la posición. Los límites son inclusivos: si el año real coincide con cualquiera de los dos años que delimitan el intervalo elegido, cuenta como acierto.
+- Si acierta, el año real se incorpora a la cronología personal en orden creciente. Si falla, la cronología no cambia.
+- Artista y título se puntúan con los valores configurados en la partida.
+
+### Victoria y desempate
+- Se comprueba el objetivo al finalizar el ciclo de turnos, para permitir que quienes juegan en la misma ronda puedan alcanzar el objetivo antes de declarar ganador.
+- Si varios participantes alcanzan el objetivo en el mismo ciclo, gana quien tenga más puntos acumulados por artista y título.
+- Si persiste el empate, las rondas adicionales se juegan únicamente entre los empatados. Se comparan los aciertos de año de cada ronda adicional y, si siguen igualados, los puntos de artista/título de esa ronda. Se repiten rondas mientras queden canciones y persista el empate.
+- Si se agota la playlist sin resolver el desempate, la partida termina sin ganador.
+
+### Pantalla y adaptación móvil
+- La rueda aparece debajo de los campos de artista y título.
+- Los campos y la rueda usan espaciados compactos y medidas adaptables a la altura de pantalla, con el objetivo de mostrar el formulario completo sin scroll vertical.
+- La rueda presenta hasta tres posiciones anteriores y tres posteriores a la selección; cuando no existen suficientes posiciones se conservan espacios simétricos.
+- El botón de validación central mantiene el estilo y dimensiones homogéneas de los botones de avance del juego.
+
+### Datos de playlist
+- La modalidad necesita un año de publicación para poder comprobar la posición. Las canciones de Spotify sin año de publicación disponible se excluyen del repertorio de esta modalidad y se informa de cuántas se han omitido. El resto de modalidades mantiene el comportamiento habitual.
+- La partida guarda cronologías, aciertos, puntuaciones, participantes activos en desempate, canción y posición seleccionada para poder continuarla.
+
+- En revelación se puede corregir el año de publicación si Spotify muestra una fecha de reedición; la posición se recalcula con el año corregido. Si coincide con un año ya existente, suma el acierto sin duplicar la fecha en la cronología.

@@ -403,3 +403,21 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
 .game-stage>#rankingBtn.hidden,
 .game-stage>#nextBtn.hidden,
 .game-stage>#stageBackBtn.hidden{display:none!important}
+
+/* v1.15.0 — modo Línea del tiempo */
+.timeline-config{margin:12px 0 4px;padding:12px;border:1px solid var(--line,#344238);border-radius:14px;background:rgba(30,48,36,.55)}
+.timeline-wheel{margin-top:10px;padding:8px 10px 10px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(7,15,10,.35);text-align:center}
+.timeline-wheel-title{font-size:11px;letter-spacing:.14em;font-weight:800;color:#20d66b;margin:0 0 5px}
+.timeline-wheel-list{display:grid;grid-template-columns:1fr;gap:3px;touch-action:pan-y;user-select:none}
+.timeline-wheel-side{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0}
+.timeline-wheel-item{appearance:none;border:0;background:transparent;color:rgba(238,244,239,.58);font-family:inherit;font-size:14px;font-weight:600;line-height:1.12;padding:3px 8px;min-height:22px;width:100%;text-align:center}
+.timeline-wheel-current{font-size:clamp(17px,2.4vh,20px);font-weight:800;line-height:1.15;color:#f4fff7;padding:5px 8px}
+.timeline-center-btn{display:flex;align-items:center;justify-content:center;width:100%;height:44px;min-height:44px;border:0;border-radius:11px;background:#20d66b;color:#07130c;font-size:15px;font-weight:900;letter-spacing:.04em;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.timeline-selected{font-size:11px;line-height:1.2;color:var(--muted,#aab4aa);margin-top:6px}
+#answerForm:has(#timelineWheel:not(.hidden)){gap:7px;padding:12px}
+#answerForm:has(#timelineWheel:not(.hidden)) .section-title h2{font-size:21px;line-height:1.1}
+#answerForm:has(#timelineWheel:not(.hidden)) .section-title p{font-size:13px;line-height:1.2}
+#answerForm:has(#timelineWheel:not(.hidden)) #answerFields{gap:7px}
+#answerForm:has(#timelineWheel:not(.hidden)) #answerFields label{gap:3px;font-size:13px;line-height:1.1}
+#answerForm:has(#timelineWheel:not(.hidden)) #answerFields .input{min-height:42px;padding:8px 11px}
+@media(max-height:760px){#answerForm:has(#timelineWheel:not(.hidden)){padding:9px;gap:5px}#answerForm:has(#timelineWheel:not(.hidden)) #answerFields{gap:5px}#answerForm:has(#timelineWheel:not(.hidden)) #answerFields .input{min-height:38px;padding:6px 10px}.timeline-wheel{padding:5px 8px}.timeline-wheel-item{min-height:18px;padding:1px 5px;font-size:12px}.timeline-center-btn{height:40px;min-height:40px}}
