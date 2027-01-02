@@ -243,3 +243,13 @@ Se ajusta la distribución vertical de la tarjeta de resultados individuales par
 ## Botones de avance fuera de las tarjetas — versión 1.14.13
 
 Los botones verdes que avanzan de etapa se sitúan fuera de las tarjetas y formularios, como controles hermanos dentro del contenedor de etapas: «Validar respuesta», «Validar respuestas», «Ver clasificación total» y «Siguiente canción». La lógica de visibilidad se sincroniza con la etapa activa. Esto evita que el desbordamiento o el alto interno de una tarjeta recorte los botones y permite que permanezcan completos y accesibles. «Etapa anterior» sigue al final del contenedor.
+
+
+## Mejora visual del formulario individual — versión 1.14.14
+
+Se aumenta el tamaño de los subtítulos y la tipografía de las etiquetas del formulario individual. Se corrigen interlineados y separaciones para que título, subtítulo, etiquetas y campos tengan una jerarquía más clara. Los tres campos editables se presentan en una única columna y ocupan todo el ancho interior de la tarjeta, con altura y padding más cómodos. Se mantienen ajustes para pantallas de poca altura.
+
+
+## Homogeneización de botones de navegación — versión 1.14.15
+
+Todos los botones verdes de avance y el botón secundario «Etapa anterior» comparten las mismas dimensiones: ancho completo, altura fija de 50 px, padding horizontal uniforme, radio de borde, tamaño de texto y alineación centrada. De este modo, los controles de avanzar y volver tienen el mismo tamaño visual en todas las etapas y dispositivos.

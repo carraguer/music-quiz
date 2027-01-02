@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.14.15
+
+- Botones verdes de avance y «Etapa anterior» comparten altura fija de 50 px.
+- Homogeneizados ancho, tipografía, padding, radio y centrado.
+- Documento de diseño completo actualizado.

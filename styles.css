@@ -322,3 +322,84 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
 .game-stage>#confirmGroupBtn.hidden,
 .game-stage>#rankingBtn.hidden,
 .game-stage>#nextBtn.hidden{display:none!important}
+
+/* v1.14.14: formulario individual más legible y campos a ancho completo */
+.game-stage #answerForm{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(10px,1.5vh,14px);
+  padding:clamp(15px,2.2vh,20px);
+}
+.game-stage #answerForm .section-title{
+  align-items:center;
+  gap:12px;
+  margin:0 0 2px;
+}
+.game-stage #answerForm .section-title h2{
+  font-size:clamp(22px,3.2vh,27px);
+  line-height:1.18;
+  margin:0 0 3px;
+}
+.game-stage #answerForm .section-title p{
+  font-size:clamp(15px,2.2vh,18px);
+  line-height:1.35;
+  margin:0;
+}
+.game-stage #answerFields{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(9px,1.35vh,13px);
+  width:100%;
+  min-width:0;
+}
+.game-stage #answerFields label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  width:100%;
+  font-size:clamp(14px,2vh,16px);
+  line-height:1.25;
+}
+.game-stage #answerFields .input{
+  display:block;
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  min-height:52px;
+  padding:12px 14px;
+  font-size:clamp(16px,2.2vh,18px);
+  line-height:1.25;
+}
+@media(max-height:700px){
+ .game-stage #answerForm{gap:8px;padding:12px}
+ .game-stage #answerForm .section-title p{font-size:14px;line-height:1.25}
+ .game-stage #answerFields{gap:7px}
+ .game-stage #answerFields .input{min-height:46px;padding:9px 12px}
+}
+
+/* v1.14.15: todos los botones de navegación con dimensiones homogéneas */
+.game-stage>#validateTurnBtn,
+.game-stage>#confirmGroupBtn,
+.game-stage>#rankingBtn,
+.game-stage>#nextBtn,
+.game-stage>#stageBackBtn{
+  box-sizing:border-box;
+  width:100%;
+  height:50px;
+  min-height:50px;
+  max-height:50px;
+  flex:0 0 50px;
+  padding:0 16px;
+  margin:0;
+  border-radius:12px;
+  font-size:15px;
+  line-height:1.2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.game-stage>#validateTurnBtn.hidden,
+.game-stage>#confirmGroupBtn.hidden,
+.game-stage>#rankingBtn.hidden,
+.game-stage>#nextBtn.hidden,
+.game-stage>#stageBackBtn.hidden{display:none!important}

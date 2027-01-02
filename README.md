@@ -1,4 +1,4 @@
-# MUSIC QUIZ v1.14.13
+# MUSIC QUIZ v1.14.15
 
 PWA de concurso musical con dos fuentes (catálogo local sin Spotify o Spotify), dos modalidades (grupal y por turnos), puntuación configurable, clasificación acumulada y guardado local de partidas.
 
