@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.3';
+const APP_VERSION='1.15.4';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -597,17 +597,24 @@ function timelineRenderWheel(){
  const gap=timelineChoice;
  let above=[],below=[];
  if(gap===0){
-   // Before the oldest year: descending context, oldest year immediately above VALIDAR.
-   above=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
+   // The selected position is before the oldest year: the oldest boundary
+   // sits immediately below VALIDAR; newer context remains above it.
+   below=ys.slice(0,3).map((year,j)=>({year,boundary:j===0}));
+   above=ys.slice(3).sort((x,y)=>y-x).slice(0,3).map(year=>({year}));
  }else if(gap===ys.length){
-   // After the newest year: newest year immediately below VALIDAR.
-   below=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
+   // The selected position is after the newest year: newest boundary
+   // sits immediately above VALIDAR; older context remains below it.
+   above=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
+   below=ys.slice(0,-3).sort((x,y)=>y-x).slice(0,3).map(year=>({year}));
  }else{
    const older=ys[gap-1], newer=ys[gap];
-   // Keep descending visual order: newest at top, selected upper boundary nearest button.
-   above=ys.filter(y=>y>=newer).sort((x,y)=>y-x).slice(0,3).map(year=>({year,boundary:year===newer}));
-   // Selected lower boundary first below button, then progressively older years.
-   below=ys.filter(y=>y<=older).sort((x,y)=>y-x).slice(0,3).map(year=>({year,boundary:year===older}));
+   // Select the three newest years from the newer boundary upward,
+   // then display them descending so the boundary is adjacent to VALIDAR.
+   above=ys.filter(y=>y>=newer).sort((x,y)=>x-y).slice(0,3).reverse()
+     .map(year=>({year,boundary:year===newer}));
+   // The older boundary is first below VALIDAR, followed by older context.
+   below=ys.filter(y=>y<=older).sort((x,y)=>y-x).slice(0,3)
+     .map((year,j)=>({year,boundary:j===0}));
  }
  const fill=(arr)=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
  above=fill(above); below=fill(below);

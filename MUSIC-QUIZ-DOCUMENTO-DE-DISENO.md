@@ -303,3 +303,8 @@ La rueda presenta la cronología en vertical y en orden descendente: los años m
 ## Corrección de límites recuadrados y adyacentes — versión 1.15.3
 
 En los intervalos interiores, los años se ordenan correctamente en sentido descendente alrededor del botón. El límite superior (año más reciente del intervalo) es el último elemento inmediatamente encima de «VALIDAR» y el límite inferior (año más antiguo) es el primer elemento inmediatamente debajo. Ambos límites tienen un recuadro verde visible. Los años de contexto quedan por encima y por debajo de esos dos límites, sin intercalarse entre el botón y los recuadros.
+
+
+## Corrección de orden y posición de la rueda — versión 1.15.4
+
+Se corrige la selección de los elementos visibles para que los años de contexto no desplacen el límite seleccionado lejos del botón. En intervalos interiores se muestran como máximo los tres años más próximos de cada lado: los años superiores en orden descendente y con el límite superior como último elemento, inmediatamente encima de VALIDAR; los inferiores en orden descendente y con el límite inferior como primer elemento, inmediatamente debajo de VALIDAR. Ambos límites llevan recuadro. En los intervalos extremos, el año límite queda junto al botón por el lado cronológicamente correspondiente. Los años de contexto permanecen al otro lado de cada límite.

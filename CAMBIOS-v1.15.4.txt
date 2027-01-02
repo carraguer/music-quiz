@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.15.4
+
+- Corregido el orden de años de contexto alrededor del intervalo elegido.
+- El límite superior queda inmediatamente encima de VALIDAR y recuadrado.
+- El límite inferior queda inmediatamente debajo de VALIDAR y recuadrado.
+- Se muestran hasta dos años de contexto más alejados de cada límite.
+- Documento de diseño completo actualizado.
