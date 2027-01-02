@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.16.1';
+const APP_VERSION='1.16.2';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -754,7 +754,7 @@ function leaderboardHTML(){
  return Object.entries(scoreRows).sort((a,b)=>mode==='timeline'
   ? (b[1].year-a[1].year)||((b[1].artist+b[1].title)-(a[1].artist+a[1].title))
   : b[1].total-a[1].total)
-  .map(([name,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(name)}</span><span class="leader-score">${mode==='timeline'?`${s.year} años · ${(s.artist+s.title).toFixed(1)} pts desempate`:`${s.total} pts`}</span></div>`).join('');
+  .map(([name,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(name)}</span><span class="leader-score">${mode==='timeline'?`${s.year} / ${(s.artist+s.title).toFixed(1)}`:`${s.total} pts`}</span></div>`).join('');
 }
 function renderLeaderboard(){if($('leaderboardRows'))$('leaderboardRows').innerHTML=leaderboardHTML()}
 function finish(){if(mode==='timeline'){finishTimeline();return}localStorage.removeItem(SAVE_KEY);updateContinueButton();view('finishView');const sorted=Object.entries(scoreRows).sort((a,b)=>b[1].total-a[1].total);$('finalRows').innerHTML=sorted.map(([n,s],i)=>`<div class="leader-row"><span class="rank">${i+1}</span><span>${esc(n)}</span><b>${s.total} pts</b></div>`).join('')}

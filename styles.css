@@ -529,3 +529,9 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
    context year and the selected boundary nearest VALIDAR. */
 .timeline-wheel-above .timeline-wheel-blank{order:-1}
 .timeline-wheel-below .timeline-wheel-blank{order:99}
+
+/* v1.16.2: compact leaderboard, timeline values are numbers only */
+.leaderboard .leader-row{padding:6px 0;gap:6px;min-height:0}
+.leaderboard h2{margin-bottom:10px}
+.leaderboard{padding-top:16px;padding-bottom:16px}
+.leader-score{white-space:nowrap}

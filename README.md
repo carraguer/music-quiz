@@ -1,6 +1,6 @@
 # Music Quiz PWA
 
-**Versión de la aplicación: 1.16.1**
+**Versión de la aplicación: 1.16.2**
 
 PWA de concurso musical con tres experiencias de juego:
 
@@ -18,7 +18,7 @@ PWA de concurso musical con tres experiencias de juego:
 ## Documentación
 
 - `MUSIC-QUIZ-DOCUMENTO-DE-DISENO.md`: especificación funcional completa, reglas, puntuación, modalidades y flujos de pantalla.
-- `CAMBIOS-v1.16.1.txt`: resumen de los cambios de esta versión.
+- `CAMBIOS-v1.16.2.txt`: resumen de los cambios de esta versión.
 
 ## Requisitos y notas
 

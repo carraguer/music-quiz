@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.16.2
+
+- Clasificación de Línea del tiempo: solo números, años acertados / puntos de artista y título.
+- Reducido el espaciado vertical de la clasificación.
+- README y documento de diseño actualizados.

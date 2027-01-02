@@ -1,6 +1,6 @@
 # MUSIC QUIZ — Documento de diseño completo
 
-**Versión funcional documentada:** 1.16.1  
+**Versión funcional documentada:** 1.16.2  
 **Tipo de producto:** aplicación web progresiva (PWA) para concursos musicales  
 **Idioma de interfaz:** español
 
@@ -350,3 +350,8 @@ Canción y fragmento ocultando metadatos → Introducir artista, título y año 
 Canción y fragmento → Introducir artista y título y seleccionar intervalo en la rueda → Validar (revela la solución y registra el acierto cronológico) → Resultados de ronda (aceptación manual de artista/título, cuyos puntos solo sirven para desempate) → Clasificación general (años acertados primero, puntos de desempate después) → Siguiente canción/jugador → vuelve a Canción.
 
 En cada nueva canción se reinicia la pila de etapas, se limpia el estado de respuesta anterior, se habilita el botón «Introducir respuesta» para los modos individuales y se oculta «Revelar» en esos modos. En el modo grupal se muestra «Revelar» y la entrada de respuestas se ofrece después de revelar. Esto evita que el estado visual de una canción anterior oculte el formulario de la siguiente.
+
+
+## Presentación compacta de la clasificación — versión 1.16.2
+
+En Línea del tiempo, la clasificación muestra exclusivamente dos valores numéricos separados por una barra: años acertados / puntos de artista y título para desempate. Se reduce el espaciado vertical de las filas y del panel de clasificación.
