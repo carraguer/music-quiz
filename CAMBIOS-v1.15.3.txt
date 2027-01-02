@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.15.3
+
+- Corregido el orden de los años alrededor del botón.
+- Año límite superior recuadrado inmediatamente encima de VALIDAR.
+- Año límite inferior recuadrado inmediatamente debajo de VALIDAR.
+- Años de contexto quedan fuera de los dos límites.
+- Documento de diseño completo actualizado.

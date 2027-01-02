@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.1';
+const APP_VERSION='1.15.3';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -594,23 +594,26 @@ function timelineRenderWheel(){
  const ys=[...(timelineData[p]?.years||[])].sort((x,y)=>x-y);
  timelineCandidates=timelineIntervals(p);
  timelineChoice=Math.max(0,Math.min(timelineCandidates.length-1,timelineChoice));
- const i=timelineChoice;
- // For an internal gap, show its upper boundary immediately above VALIDAR
- // and its lower boundary immediately below it. The outer gaps use labels.
+ const gap=timelineChoice;
  let above=[],below=[];
- if(i===0){
-  above=[{label:`Antes de ${ys[0]}`,year:null}];
-  below=ys.slice(0,3).map(y=>({label:String(y),year:y}));
- }else if(i===ys.length){
-  above=ys.slice(Math.max(0,ys.length-3)).reverse().map(y=>({label:String(y),year:y}));
-  below=[{label:`Después de ${ys[ys.length-1]}`,year:null}];
+ if(gap===0){
+   // Before the oldest year: descending context, oldest year immediately above VALIDAR.
+   above=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
+ }else if(gap===ys.length){
+   // After the newest year: newest year immediately below VALIDAR.
+   below=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
  }else{
-  above=ys.slice(i,Math.min(ys.length,i+3)).reverse().map(y=>({label:String(y),year:y}));
-  below=ys.slice(Math.max(0,i-3),i).reverse().map(y=>({label:String(y),year:y}));
+   const older=ys[gap-1], newer=ys[gap];
+   // Keep descending visual order: newest at top, selected upper boundary nearest button.
+   above=ys.filter(y=>y>=newer).sort((x,y)=>y-x).slice(0,3).map(year=>({year,boundary:year===newer}));
+   // Selected lower boundary first below button, then progressively older years.
+   below=ys.filter(y=>y<=older).sort((x,y)=>y-x).slice(0,3).map(year=>({year,boundary:year===older}));
  }
- const pad=(arr)=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({label:'—',blank:true})));
- above=pad(above); below=pad(below);
- const row=x=>`<div class="timeline-wheel-item${x.blank?' timeline-wheel-blank':''}">${esc(x.label)}</div>`;
+ const fill=(arr)=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
+ above=fill(above); below=fill(below);
+ const row=x=>x.blank
+   ? '<div class="timeline-wheel-item timeline-wheel-blank">···</div>'
+   : `<div class="timeline-wheel-item${x.boundary?' timeline-wheel-boundary':''}">${x.year}</div>`;
  $('timelineWheelList').innerHTML=`<div class="timeline-wheel-side timeline-wheel-above">${above.map(row).join('')}</div><button type="button" id="timelineValidateCenter" class="timeline-center-btn">VALIDAR</button><div class="timeline-wheel-side timeline-wheel-below">${below.map(row).join('')}</div>`;
  let sy=null;
  $('timelineWheelList').ontouchstart=e=>{sy=e.touches[0].clientY};

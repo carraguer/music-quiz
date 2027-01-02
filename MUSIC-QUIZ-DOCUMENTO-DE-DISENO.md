@@ -293,3 +293,13 @@ Todos los botones verdes de avance y el botón secundario «Etapa anterior» com
 ## Rueda cronológica con validación entre límites — versión 1.15.1
 
 La rueda ya no muestra el intervalo completo como una etiqueta encima del botón. En su lugar, muestra hasta tres años en orden descendente por encima y hasta tres por debajo. Para un intervalo interior, el límite superior seleccionado queda inmediatamente encima del botón «VALIDAR» y el límite inferior inmediatamente debajo, de modo que la acción aparece físicamente entre los dos años que delimitan la posición. En los extremos se muestran las etiquetas «Antes de [año]» o «Después de [año]». Se conserva la navegación táctil vertical y el botón central.
+
+
+## Rueda cronológica ajustada al boceto — versión 1.15.2
+
+La rueda presenta la cronología en vertical y en orden descendente: los años más recientes arriba y los más antiguos abajo. Para un intervalo interior, el límite superior (año más reciente) aparece resaltado inmediatamente encima del botón «VALIDAR», y el límite inferior (año más antiguo) aparece resaltado inmediatamente debajo. Hasta dos años adicionales de contexto se muestran por encima y por debajo, respectivamente. Así, por ejemplo, un intervalo entre 2004 y 2012 se visualiza con años recientes como 2022 y 2020 por encima de 2012, el botón en medio, y años anteriores como 1993 y 1980 por debajo de 2004. En los intervalos extremos, el botón queda antes del año más antiguo o después del más reciente, según corresponda. Se mantiene la navegación táctil entre intervalos.
+
+
+## Corrección de límites recuadrados y adyacentes — versión 1.15.3
+
+En los intervalos interiores, los años se ordenan correctamente en sentido descendente alrededor del botón. El límite superior (año más reciente del intervalo) es el último elemento inmediatamente encima de «VALIDAR» y el límite inferior (año más antiguo) es el primer elemento inmediatamente debajo. Ambos límites tienen un recuadro verde visible. Los años de contexto quedan por encima y por debajo de esos dos límites, sin intercalarse entre el botón y los recuadros.
