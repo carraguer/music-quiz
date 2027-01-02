@@ -177,3 +177,79 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
  #roundResults .answer-result-line.total{padding-top:6px}
  #roundResults #rankingBtn{padding:8px;font-size:14px}
 }
+
+/* v1.14.10: resultados individuales aprovechan la altura libre */
+.game-stage:has(#roundResults:not(.hidden)){
+  justify-content:stretch;
+  gap:8px;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-evenly;
+  overflow:hidden;
+  padding:clamp(14px,2.4vh,22px) clamp(13px,2.2vw,20px);
+  gap:clamp(8px,1.8vh,16px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .section-title{
+  margin:0;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .section-title h2{
+  font-size:clamp(21px,3.5vh,27px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .result-song-meta{
+  font-size:clamp(13px,2.1vh,16px);
+  line-height:1.3;
+  margin:0;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line{
+  padding:clamp(8px,1.5vh,13px) 0;
+  gap:clamp(7px,1.2vw,12px);
+  font-size:clamp(14px,2.2vh,17px);
+  line-height:1.3;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line>span:first-child{
+  font-size:clamp(14px,2.2vh,17px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line small{
+  font-size:clamp(11px,1.8vh,14px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line b,
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line strong{
+  font-size:clamp(17px,2.7vh,21px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .manual-accept{
+  font-size:clamp(12px,1.8vh,14px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .manual-accept input{
+  width:19px;height:19px;
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line.total{
+  padding-top:clamp(10px,1.8vh,16px);
+}
+.game-stage:has(#roundResults:not(.hidden)) #roundResults #rankingBtn{
+  margin-top:clamp(4px,1vh,9px);
+  padding:clamp(12px,2vh,17px);
+  font-size:clamp(16px,2.4vh,19px);
+  flex:0 0 auto;
+}
+@media(max-height:700px){
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults{
+  padding:12px;
+  gap:7px;
+ }
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line{padding:7px 0}
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line b,
+ .game-stage:has(#roundResults:not(.hidden)) #roundResults .answer-result-line strong{font-size:16px}
+}
+
+/* v1.14.11: navegación anterior siempre al pie de la etapa */
+.game-stage>#stageBackBtn{
+  order:99;
+  flex:0 0 auto;
+  width:100%;
+  margin:0;
+}

@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.14.11
+
+- «Etapa anterior» situado al final del contenedor, debajo del contenido de cada etapa.
+- Visible en todas las etapas cuando existe una etapa previa, incluida revelación.
+- Documento de diseño completo actualizado.

@@ -1,0 +1,4 @@
+MUSIC QUIZ v1.14.9
+
+- Ocultado «Etapa anterior» en la pantalla de revelación para impedir volver al formulario tras ver la solución.
+- Documento de diseño completo actualizado.

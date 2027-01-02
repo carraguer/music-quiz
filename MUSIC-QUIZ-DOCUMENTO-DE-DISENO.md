@@ -218,3 +218,18 @@ Se corrige la navegación desde la revelación de vuelta al formulario individua
 ## Bloqueo de respuestas tras revelar — versión 1.14.8
 
 En el modo individual, una vez validada la respuesta y mostrada la solución, los campos de artista, título y año quedan bloqueados. Si se pulsa «Etapa anterior» para regresar al formulario, los datos siguen visibles pero no se pueden modificar. El botón cambia a «Ver solución» y permite volver a la pantalla de revelación para continuar el flujo normal hacia los resultados. El estado de bloqueo también se restaura al recuperar una partida guardada.
+
+
+## Navegación en la etapa de revelación — versión 1.14.9
+
+Se oculta el botón «Etapa anterior» durante la pantalla de revelación en el modo individual y grupal. El flujo no permite regresar desde la solución a una etapa anterior; se mantiene la navegación habitual en las demás etapas.
+
+
+## Aprovechamiento de altura en resultados individuales — versión 1.14.10
+
+La tarjeta de resultados de la ronda individual ocupa el espacio vertical disponible en el área de juego. Se recupera tamaño de texto y separación entre filas para mejorar la legibilidad, y se distribuyen los bloques verticalmente para aprovechar la altura sin introducir scroll cuando el contenido cabe en pantalla. El diseño mantiene ajustes específicos para pantallas de menor altura.
+
+
+## Posición del botón «Etapa anterior» — versión 1.14.11
+
+El botón «Etapa anterior» se coloca al final del contenedor de etapas, debajo del contenido y de los controles de avance, y se muestra en todas las etapas cuando existe una etapa previa en el historial, incluida la revelación. Se mantiene oculto únicamente cuando no hay una etapa anterior a la que regresar.

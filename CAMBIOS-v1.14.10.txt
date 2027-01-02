@@ -1,0 +1,6 @@
+MUSIC QUIZ v1.14.10
+
+- Resultados individuales aprovechan la altura disponible en el área de juego.
+- Recuperados tamaños de texto y espacios verticales para mejorar legibilidad.
+- Distribución adaptable con ajustes para pantallas de menor altura.
+- Documento de diseño completo actualizado.
