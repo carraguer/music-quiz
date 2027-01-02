@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101510"><meta name="description" content="Concurso musical con Spotify: escucha, adivina y puntúa.">
   <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.14.0">
+  <title>Music Quiz</title><link rel="stylesheet" href="styles.css?v=1.14.2">
 </head>
 <body>
 <header class="topbar"><div class="brand"><span class="brandmark">♫</span><div><b>MUSIC QUIZ</b><small>MUSIC QUIZ</small></div></div><div class="top-actions"><span id="spotifyState" class="status">Sin conectar</span><button id="connectBtn" class="btn btn-spotify">Conectar Spotify</button></div></header>
@@ -93,12 +93,10 @@
     </div>
     <button id="revealBtn" class="btn btn-secondary btn-large game-action" disabled>Revelar respuesta</button>
     <button id="toAnswerBtn" class="btn btn-secondary btn-large hidden">Introducir respuestas</button>
-    <button id="stageBackBtn" class="btn btn-secondary hidden">← Etapa anterior</button>
     <div id="answerForm" class="panel answer-panel hidden"><div class="section-title"><span class="step">✎</span><div><h2 id="answerFormTitle">Tu respuesta</h2><p id="answerFormHint">Introduce los datos solicitados.</p></div></div><div id="answerFields"><label class="artist-field">Artista<input id="guessArtist" class="input" placeholder="¿Quién la interpreta?"></label><label class="title-field">Título<input id="guessTitle" class="input" placeholder="¿Cómo se llama?"></label><label>Año (obligatorio)<input id="guessYear" class="input" type="number" inputmode="numeric" placeholder="Ej. 1998"></label></div><button id="validateTurnBtn" class="btn btn-primary btn-large">Validar respuesta</button></div>
-    <div id="answerCard" class="panel answer-card hidden"><div class="eyebrow">LA RESPUESTA ERA</div><p class="answer-artist" id="answerArtist">Artista</p><h2 id="answerTitle">Título</h2><input class="answer-year input" id="answerYear" type="number" inputmode="numeric" min="1800" max="2100" step="1" aria-label="Año correcto de publicación" title="Puedes corregir el año; se utilizará para calcular los puntos"><div class="answer-cover" id="answerCover">♫</div>
-      <button id="searchOriginalYearBtn" class="btn btn-secondary" type="button">⌕ Buscar el año original de la canción</button>
-      <p class="fineprint">Busca la fecha de publicación original, no la del álbum remasterizado o recopilatorio.</p>
+    <div id="answerCard" class="panel answer-card hidden"><div class="eyebrow">LA RESPUESTA ERA</div><p class="answer-artist" id="answerArtist">Artista</p><h2 id="answerTitle">Título</h2><div class="answer-year-row"><input class="answer-year input" id="answerYear" type="number" inputmode="numeric" min="1800" max="2100" step="1" aria-label="Año correcto de publicación" title="Puedes corregir el año; se utilizará para calcular los puntos"><button id="searchOriginalYearBtn" class="answer-year-search" type="button" aria-label="Buscar el año original de la canción" title="Buscar el año original"><span aria-hidden="true">⌕</span></button></div><div class="answer-cover" id="answerCover">♫</div>
     </div>
+    <button id="stageBackBtn" class="btn btn-secondary hidden">← Etapa anterior</button>
     <div id="groupEvaluation" class="panel hidden"><div class="section-title"><span class="step">✎</span><div><h2>Respuestas del grupo</h2><p id="groupEvaluationHint">Introduce las respuestas de cada participante.</p></div></div><div id="groupEvaluationRows"></div><p id="groupValidation" class="hint">Debes introducir el año de todos los participantes para continuar.</p><button id="confirmGroupBtn" class="btn btn-primary btn-large" disabled>Validar respuestas</button></div>
     <div id="roundResults" class="panel hidden"><div class="section-title"><span class="step">✓</span><div><h2>Resultados de la ronda</h2><p>Pulsa una puntuación para consultar su desglose.</p></div></div><p id="resultSongMeta" class="result-song-meta"></p><div id="roundResultsRows"></div><button id="rankingBtn" class="btn btn-primary btn-large">Ver clasificación total</button></div>
     <div id="leaderboardPanel" class="panel hidden"><h2>Clasificación total</h2><div id="leaderboardRows"></div><details class="round-history"><summary>Histórico de rondas</summary><div id="roundHistoryRows"></div></details><button id="nextBtn" class="btn btn-primary btn-large">Siguiente canción →</button></div>
@@ -108,5 +106,5 @@
 </main>
 <div id="toast" class="toast" role="status"></div>
 <footer>Hecho para jugar · Dos modalidades, tres formas de elegir canciones</footer>
-<script src="app.js?v=1.14.0"></script>
+<script src="app.js?v=1.14.2"></script>
 </body></html>

@@ -1,0 +1,8 @@
+MUSIC QUIZ v1.14.2
+
+- Botón «Etapa anterior» trasladado debajo de la tarjeta de revelación.
+- Año correcto centrado en una línea compacta, con campo de cuatro dígitos.
+- Botón de lupa a la derecha para buscar el año original.
+- Eliminados el botón de búsqueda textual inferior y la explicación bajo la portada.
+- Portada cuadrada y adaptable al espacio disponible para evitar scroll en la pantalla de revelación.
+- Documento de diseño completo actualizado.

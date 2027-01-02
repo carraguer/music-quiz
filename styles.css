@@ -84,3 +84,21 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
 .home-actions{display:grid;gap:12px;max-width:520px;margin:26px auto}
 .home-actions .btn{width:100%}
 .home-actions .btn:disabled{opacity:.42;cursor:not-allowed}
+
+/* v1.14.2: revelación compacta y controles alineados */
+.answer-card{overflow:hidden;flex:0 1 auto;min-height:0}
+.answer-year-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 8px}
+.answer-card .answer-year{width:5.2ch;min-width:5.2ch;max-width:5.2ch;box-sizing:content-box;text-align:center;padding:8px 5px;margin:0;font-variant-numeric:tabular-nums}
+.answer-year-search{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:12px;background:#233b29;color:var(--green);font-size:30px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.answer-year-search:active{transform:scale(.96)}
+.game-stage #stageBackBtn{flex:0 0 auto;margin:0}
+.game-stage:has(#answerCard:not(.hidden)){justify-content:center;gap:7px}
+.game-stage:has(#answerCard:not(.hidden)) .answer-card{flex:0 1 auto;overflow:hidden}
+.game-stage:has(#answerCard:not(.hidden)) .answer-cover{width:min( min(34vw, 25vh), 190px);height:auto;max-height:25vh;aspect-ratio:1/1;margin:4px auto 0}
+@media(max-height:700px){
+ .game-stage:has(#answerCard:not(.hidden)) .answer-cover{width:min(28vw, 20vh, 150px);max-height:20vh}
+ .game-stage:has(#answerCard:not(.hidden)) .answer-card{padding:8px 10px}
+ .game-stage:has(#answerCard:not(.hidden)) .answer-artist{font-size:clamp(16px,2.7vh,21px)}
+ .game-stage:has(#answerCard:not(.hidden)) .answer-card h2{font-size:clamp(15px,2.5vh,19px)}
+ .game-stage:has(#answerCard:not(.hidden)) .answer-year-row{margin:4px auto}
+}

@@ -169,3 +169,16 @@ Para publicar una versión, se sustituyen los archivos de la carpeta de la aplic
 ---
 
 **Historial resumido de evolución incluido en esta versión:** la aplicación ha incorporado progresivamente modalidades grupal y por turnos, reproducción Spotify, fragmentos configurables, controles de reproducción, navegación entre etapas, guardado y recuperación de partidas, búsqueda orientativa del año original y edición manual del año correcto en la revelación. Este documento describe el comportamiento consolidado de la versión 1.14.0; no es un registro de cambios de cada versión histórica.
+
+
+## Ajuste de interfaz de revelación — versión 1.14.2
+
+En la pantalla de revelación de la respuesta:
+- El control «Etapa anterior» se sitúa debajo de la tarjeta de respuesta.
+- El año correcto se presenta centrado en una línea compacta, con un campo dimensionado para cuatro dígitos.
+- A la derecha del año aparece un botón de lupa que abre la búsqueda web del año original de publicación.
+- Se elimina el botón de texto de búsqueda que aparecía bajo la portada y también su explicación.
+- La portada se adapta al espacio vertical y al ancho disponible, manteniendo proporción cuadrada. En pantallas de poca altura reduce su tamaño para evitar desplazamiento vertical en esta etapa.
+- La edición del año sigue actualizando el año correcto de la canción y se utiliza para calcular los resultados.
+
+La lupa realiza una búsqueda externa; no valida ni cambia automáticamente el año. El usuario confirma el año correcto editando el campo.
