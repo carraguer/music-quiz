@@ -189,3 +189,15 @@ La lupa realiza una búsqueda externa; no valida ni cambia automáticamente el a
 La autorización de Spotify (token de acceso, vencimiento y token de renovación) se conserva en almacenamiento local para que pueda recuperarse después de cerrar por completo el navegador o la PWA. Al abrir de nuevo la aplicación se restaura la autorización, se renueva el token de acceso cuando sea necesario y se vuelve a cargar el SDK de Spotify para crear un nuevo reproductor/dispositivo. La partida guardada se puede continuar sin depender de que el dispositivo anterior siga vivo.
 
 El token de renovación se conserva cuando Spotify no devuelve uno nuevo durante una renovación. La restauración del reproductor es asíncrona: el SDK debe emitir el evento «ready» antes de que pueda reproducirse audio. Si la autorización ha sido revocada o Spotify no permite renovar el token, será necesario volver a autorizar la cuenta desde el botón de conexión.
+
+
+## Reconexión explícita del reproductor al continuar partida — versión 1.14.4
+
+Al seleccionar «Seguir partida», la aplicación restaura el estado del juego y, en partidas Spotify, espera a que el SDK de Spotify esté cargado y emita el evento `ready` con un nuevo identificador de dispositivo antes de declarar el reproductor disponible. Se renueva el token de acceso cuando está próximo a caducar. La reproducción y la reanudación solicitan esta comprobación antes de usar el dispositivo.
+
+El botón superior de Spotify ya no inicia un nuevo flujo OAuth cuando existe una autorización guardada: intenta recuperar el token, cargar/iniciar el reproductor y actualizar las playlists. Solo inicia la autorización OAuth cuando no hay una sesión disponible. Así, continuar una partida no depende de volver a entrar en «Mi playlist» ni de cargar de nuevo el setlist; las canciones de la partida ya están guardadas en el estado de juego.
+
+
+## Alineación del año y tamaño de portada — versión 1.14.5
+
+En la tarjeta de revelación, el campo editable del año queda centrado respecto al ancho de la tarjeta y al resto de la información. El botón de lupa se posiciona de forma independiente a la derecha, por lo que no desplaza el centro visual del año. La carátula aumenta de tamaño y se adapta a la altura disponible, conservando su formato cuadrado y los límites para evitar desplazamiento vertical.

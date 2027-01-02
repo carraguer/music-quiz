@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.14.4
+
+- Al continuar una partida Spotify se espera explícitamente a que el SDK esté listo y asigne un dispositivo nuevo.
+- Se renueva el token antes de inicializar el reproductor si está próximo a caducar.
+- Reproducción y reanudación comprueban la disponibilidad real del dispositivo.
+- El botón superior Spotify conectado intenta restaurar reproductor y playlists sin iniciar OAuth de nuevo cuando hay sesión persistida.
+- El documento de diseño completo actualizado.

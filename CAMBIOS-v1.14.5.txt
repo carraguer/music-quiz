@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.14.5
+
+- Campo de año centrado respecto a la tarjeta; la lupa queda posicionada independientemente a su derecha.
+- Portada ampliada y adaptable al espacio vertical, manteniendo proporción cuadrada.
+- Documento de diseño completo actualizado.
