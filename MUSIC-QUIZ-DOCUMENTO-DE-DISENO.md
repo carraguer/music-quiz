@@ -308,3 +308,8 @@ En los intervalos interiores, los años se ordenan correctamente en sentido desc
 ## Corrección de orden y posición de la rueda — versión 1.15.4
 
 Se corrige la selección de los elementos visibles para que los años de contexto no desplacen el límite seleccionado lejos del botón. En intervalos interiores se muestran como máximo los tres años más próximos de cada lado: los años superiores en orden descendente y con el límite superior como último elemento, inmediatamente encima de VALIDAR; los inferiores en orden descendente y con el límite inferior como primer elemento, inmediatamente debajo de VALIDAR. Ambos límites llevan recuadro. En los intervalos extremos, el año límite queda junto al botón por el lado cronológicamente correspondiente. Los años de contexto permanecen al otro lado de cada límite.
+
+
+## Topes y orden cronológico estable de la rueda — versión 1.15.5
+
+La rueda deja de funcionar de forma circular: al alcanzar el primer o último intervalo, los gestos y la rueda del ratón no avanzan más allá del extremo. La representación se calcula siempre desde la cronología ordenada ascendentemente y se presenta visualmente en orden descendente. Para un intervalo interior, los años más recientes aparecen arriba y el límite superior queda como último elemento antes del botón; debajo aparecen el límite inferior y los años anteriores en orden descendente. En el extremo anterior, el año más antiguo queda inmediatamente encima del botón; en el extremo posterior, el año más reciente queda inmediatamente debajo. Los años de contexto no cruzan el botón ni cambian de lado al navegar.

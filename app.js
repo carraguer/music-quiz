@@ -1,5 +1,5 @@
 /* Music Quiz – Spotify PKCE PWA. Client-side only; no Client Secret. */
-const APP_VERSION='1.15.4';
+const APP_VERSION='1.15.5';
 console.info('MUSIC QUIZ app version',APP_VERSION);
 const $=id=>document.getElementById(id);
 const CFG={clientId:localStorage.getItem('mq_client_id')||'',redirectUri:location.origin+location.pathname,scopes:['streaming','playlist-read-private','playlist-read-collaborative','user-read-playback-state','user-modify-playback-state']};
@@ -596,27 +596,25 @@ function timelineRenderWheel(){
  timelineChoice=Math.max(0,Math.min(timelineCandidates.length-1,timelineChoice));
  const gap=timelineChoice;
  let above=[],below=[];
+ const item=(year,boundary=false)=>({year,boundary});
  if(gap===0){
-   // The selected position is before the oldest year: the oldest boundary
-   // sits immediately below VALIDAR; newer context remains above it.
-   below=ys.slice(0,3).map((year,j)=>({year,boundary:j===0}));
-   above=ys.slice(3).sort((x,y)=>y-x).slice(0,3).map(year=>({year}));
+   // Before the oldest year: descending years above the button,
+   // with the oldest year immediately above VALIDAR.
+   above=ys.slice(0,3).reverse().map((year,j)=>item(year,j===ys.slice(0,3).length-1));
  }else if(gap===ys.length){
-   // The selected position is after the newest year: newest boundary
-   // sits immediately above VALIDAR; older context remains below it.
-   above=ys.slice().reverse().slice(0,3).map((year,j)=>({year,boundary:j===0}));
-   below=ys.slice(0,-3).sort((x,y)=>y-x).slice(0,3).map(year=>({year}));
+   // After the newest year: descending years below the button,
+   // with the newest year immediately below VALIDAR.
+   below=ys.slice(-3).reverse().map((year,j)=>item(year,j===0));
  }else{
    const older=ys[gap-1], newer=ys[gap];
-   // Select the three newest years from the newer boundary upward,
-   // then display them descending so the boundary is adjacent to VALIDAR.
-   above=ys.filter(y=>y>=newer).sort((x,y)=>x-y).slice(0,3).reverse()
-     .map(year=>({year,boundary:year===newer}));
-   // The older boundary is first below VALIDAR, followed by older context.
+   // Newer years above: descending order, selected upper boundary last.
+   above=ys.filter(y=>y>=newer).sort((x,y)=>y-x).slice(0,3)
+     .map(year=>item(year,year===newer));
+   // Older years below: descending order, selected lower boundary first.
    below=ys.filter(y=>y<=older).sort((x,y)=>y-x).slice(0,3)
-     .map((year,j)=>({year,boundary:j===0}));
+     .map(year=>item(year,year===older));
  }
- const fill=(arr)=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
+ const fill=arr=>arr.length>=3?arr:arr.concat(Array.from({length:3-arr.length},()=>({blank:true})));
  above=fill(above); below=fill(below);
  const row=x=>x.blank
    ? '<div class="timeline-wheel-item timeline-wheel-blank">···</div>'
@@ -629,7 +627,14 @@ function timelineRenderWheel(){
  $('timelineSelected').textContent=`Cronología: ${ys.join(' · ')}`;
  $('timelineValidateCenter').onclick=validateTurn;
 }
-function timelineStep(delta){timelineChoice=(timelineChoice+delta+timelineCandidates.length)%timelineCandidates.length;timelineRenderWheel();saveGame()}
+function timelineStep(delta){
+ const max=Math.max(0,timelineCandidates.length-1);
+ const next=Math.max(0,Math.min(max,timelineChoice+delta));
+ if(next===timelineChoice)return;
+ timelineChoice=next;
+ timelineRenderWheel();
+ saveGame();
+}
 function timelineIsCorrect(year,interval){return Number.isInteger(Number(year))&&!!year&&((interval.lo===null&&year<=interval.hi)||(interval.hi===null&&year>=interval.lo)||(year>=interval.lo&&year<=interval.hi))}
 function beginAnswerForm(){
  if(mode==='turns'||mode==='timeline'){

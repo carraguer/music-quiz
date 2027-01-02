@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.15.5
+
+- La rueda tiene topes: no hay salto circular del último al primero ni viceversa.
+- Se conserva siempre el orden cronológico descendente.
+- Los límites del intervalo quedan pegados al botón y recuadrados.
+- Los años de contexto permanecen en su lado cronológico.
+- Documento de diseño completo actualizado.
