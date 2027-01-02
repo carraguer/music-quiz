@@ -318,3 +318,11 @@ La rueda deja de funcionar de forma circular: al alcanzar el primer o último in
 ## Eliminación de huecos entre años y límites seleccionados — versión 1.15.6
 
 Los espacios vacíos de la rueda se sitúan en los extremos exteriores, nunca entre un año de contexto y el año límite recuadrado que queda junto a «VALIDAR». En la zona superior, los huecos se colocan antes de los años de contexto; en la zona inferior, después de los años de contexto. Así, los años visibles quedan agrupados junto al botón sin huecos intermedios.
+
+
+## Resultados de Línea del tiempo — versión 1.16.0
+
+- Se elimina el texto explicativo bajo «Tu respuesta» en esta modalidad para ahorrar altura.
+- En resultados de ronda, artista y título incluyen casillas de aceptación manual. Se pueden marcar o desmarcar tras ver la solución; los puntos de ambos conceptos se actualizan en el marcador de desempate.
+- El resultado cronológico se mantiene separado: acertar la posición suma un año acertado e incorpora el año a la cronología.
+- En clasificación y resultados generales se muestra primero el número de años acertados y después los puntos de artista/título, identificados como puntos de desempate. Estos puntos no sustituyen ni se suman al número de aciertos.

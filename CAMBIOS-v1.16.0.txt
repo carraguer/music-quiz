@@ -1,0 +1,7 @@
+MUSIC QUIZ v1.16.0
+
+- Eliminada la explicación bajo el título de respuesta en Línea del tiempo.
+- Añadida validación manual de artista y título en resultados de ronda.
+- Los puntos de artista y título se reservan para desempates.
+- Resultados generales muestran primero años acertados y después puntos de desempate.
+- Documento de diseño completo actualizado.
