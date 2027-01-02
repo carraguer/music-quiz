@@ -1,6 +1,6 @@
 # MUSIC QUIZ — Documento de diseño completo
 
-**Versión funcional documentada:** 1.14.0  
+**Versión funcional documentada:** 1.16.1  
 **Tipo de producto:** aplicación web progresiva (PWA) para concursos musicales  
 **Idioma de interfaz:** español
 
@@ -269,7 +269,9 @@ Todos los botones verdes de avance y el botón secundario «Etapa anterior» com
 - La posición central se puede cambiar tocando las posiciones vecinas o deslizando verticalmente. El botón verde «Validar» ocupa el centro de la rueda; las referencias superiores e inferiores usan el mismo estilo tipográfico.
 - Al validar se revela la canción y se comprueba la posición. Los límites son inclusivos: si el año real coincide con cualquiera de los dos años que delimitan el intervalo elegido, cuenta como acierto.
 - Si acierta, el año real se incorpora a la cronología personal en orden creciente. Si falla, la cronología no cambia.
-- Artista y título se puntúan con los valores configurados en la partida.
+- Artista y título se puntúan con los valores configurados en la partida, pero sus puntos se reservan exclusivamente para desempates; no se suman a los años acertados ni alteran la clasificación ordinaria.
+- En la pantalla de resultados de cada ronda se puede aceptar manualmente o rechazar la respuesta de artista y título. El cambio actualiza los puntos de desempate.
+- La clasificación general muestra primero los años acertados y después los puntos de desempate.
 
 ### Victoria y desempate
 - Se comprueba el objetivo al finalizar el ciclo de turnos, para permitir que quienes juegan en la misma ronda puedan alcanzar el objetivo antes de declarar ganador.
