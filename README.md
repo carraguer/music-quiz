@@ -1,22 +1,21 @@
-# MUSIC QUIZ v1.9.2
+# MUSIC QUIZ v1.14.0
 
-PWA de concurso musical con modos Sin Spotify y Spotify, juego grupal y por turnos.
+PWA de concurso musical con dos fuentes (catálogo local sin Spotify o Spotify), dos modalidades (grupal y por turnos), puntuación configurable, clasificación acumulada y guardado local de partidas.
+
+## Documento de diseño
+
+El documento de diseño completo y vigente es **`MUSIC-QUIZ-DOCUMENTO-DE-DISENO.md`**. Sustituye a las especificaciones parciales de versiones anteriores; estas se han retirado de este paquete para evitar confusiones.
 
 ## Publicación
-Sube todos los archivos de esta carpeta a la raíz del repositorio GitHub Pages, sustituyendo los anteriores. Incluye `catalog-seed.json`, `app.js`, `styles.css`, `index.html` y `sw.js`.
 
-## Cambios v1.9
-- Flujo de juego por etapas exclusivas; no quedan paneles de etapas anteriores.
-- Modo grupal: revelar antes de introducir respuestas.
-- Modo por turnos: validar antes de revelar la respuesta.
-- Resultados parciales compactos y desglose al pulsar la puntuación.
-- Clasificación acumulada con histórico plegado.
-- Confirmación antes de pasar a la siguiente canción.
-- Nueva caché `music-quiz-v1.9.2`.
+Sube los archivos de esta carpeta a la raíz del repositorio GitHub Pages, sustituyendo los anteriores. Mantén juntos `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `catalog-seed.json` e `icon.svg`.
 
-La sintaxis JavaScript se ha validado con `node --check`. No se ha realizado una prueba integral en navegador ni una prueba real de Spotify.
+URL: https://carraguer.github.io/music-quiz/  
+Repositorio: https://github.com/carraguer/music-quiz
 
+## Requisitos y límites
 
-## Cambio v1.9.2
-- El botón «Siguiente canción» avanza directamente, sin diálogo de confirmación.
-- Se conserva la revelación previa a las respuestas en modo grupal y la revelación posterior a validar en modo por turnos.
+- La reproducción Spotify requiere conexión, permisos válidos y Spotify Premium para Spotify Web Playback SDK.
+- La modalidad Sin Spotify utiliza el catálogo local y no reproduce audio.
+- El guardado de partida es local al navegador/dispositivo.
+- La sintaxis de JavaScript y la integridad del ZIP se validan en cada entrega; eso no equivale a una prueba integral en navegador o Spotify.

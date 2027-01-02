@@ -1,0 +1,171 @@
+# MUSIC QUIZ — Documento de diseño completo
+
+**Versión funcional documentada:** 1.14.0  
+**Tipo de producto:** aplicación web progresiva (PWA) para concursos musicales  
+**Idioma de interfaz:** español
+
+## 1. Objetivo y concepto
+
+MUSIC QUIZ es un juego de preguntas musicales para varios participantes. En cada ronda se presenta una canción y los jugadores deben identificar su año de publicación y, cuando se juega con Spotify, también su intérprete y título. La aplicación calcula puntos, mantiene una clasificación acumulada y conserva la partida para poder continuarla más tarde.
+
+La aplicación ofrece dos fuentes de canciones: un catálogo local sin audio y Spotify. En ambas fuentes se puede jugar en modalidad grupal o por turnos.
+
+## 2. Modalidades y fuentes
+
+### 2.1 Sin Spotify
+
+- Utiliza el catálogo musical local incluido o disponible para la aplicación.
+- No reproduce audio.
+- Muestra el título y el artista como pistas.
+- La única respuesta que se introduce y puntúa es el año.
+- Permite filtrar el repertorio por género, década, país o continente, idioma y relevancia (grandes éxitos o cualquiera), según los metadatos disponibles.
+- Permite configurar el tamaño mínimo del repertorio: N canciones para el modo grupal o M canciones por participante para el modo por turnos.
+- El repertorio se mezcla y las canciones seleccionadas no se repiten dentro de la partida.
+- Se puede exportar el catálogo local.
+
+### 2.2 Con Spotify
+
+Requiere conectar una cuenta de Spotify y utilizar las funciones de reproducción compatibles. La reproducción mediante Spotify Web Playback SDK requiere una cuenta Premium y un dispositivo de reproducción disponible.
+
+Hay dos submodalidades de origen:
+
+1. **Mi playlist:** carga las listas de reproducción de la cuenta o permite pegar el enlace/identificador de una playlist. Se cargan las pistas reproducibles y se forma el mazo de la partida.
+2. **Selección por filtros:** busca canciones en el catálogo de Spotify aplicando los criterios configurados. La disponibilidad de algunos criterios depende de los metadatos complementarios que existan.
+
+Para cada canción se puede configurar:
+- Duración del fragmento: 15, 30 o 45 segundos.
+- Tipo de fragmento: destacado, aleatorio o desde el principio.
+- El modo destacado utiliza una posición destacada cuando el registro la contiene. Si no existe esa referencia, utiliza una posición aleatoria. Spotify no identifica automáticamente el estribillo ni garantiza que el fragmento sea la parte más reconocible.
+
+Durante la escucha se ocultan el título y el artista. Se ofrecen controles para pausar, reanudar y reiniciar el fragmento.
+
+## 3. Modalidades de participación
+
+### 3.1 Por turnos
+
+Cada canción corresponde a un participante, siguiendo el orden de la lista. Todos los participantes permanecen en la clasificación acumulada.
+
+- Sin Spotify: el participante introduce únicamente el año.
+- Con Spotify: introduce artista, título y año.
+- Primero se valida la respuesta; después se revela la solución y se calculan los puntos.
+- En los resultados individuales se muestra la respuesta introducida, la solución y el desglose de puntos.
+- En artista y título se permite aceptar manualmente una respuesta mediante casillas de aceptación, por ejemplo cuando una respuesta equivalente no coincide literalmente.
+
+### 3.2 Grupal
+
+Todos los participantes responden a la misma canción y se puntúa a cada uno por separado.
+
+- Primero se revela la solución.
+- Después se introducen las respuestas de todos los participantes en un formulario común.
+- Sin Spotify se introduce el año de cada persona.
+- Con Spotify se marca si cada participante ha acertado artista y título y se introduce su año.
+- No se puede validar hasta que todos hayan introducido un año.
+- Los resultados muestran la puntuación de cada participante; al pulsar una puntuación se consulta su desglose.
+
+## 4. Flujo de pantallas
+
+La interfaz de partida utiliza etapas sucesivas y muestra un único panel principal de etapa cada vez.
+
+### 4.1 Inicio y configuración
+
+La pantalla inicial permite iniciar una partida nueva o continuar una partida guardada. En la configuración se seleccionan:
+
+1. Fuente de canciones: Sin Spotify o Con Spotify.
+2. Si se usa Spotify: Mi playlist o Selección por filtros.
+3. Configuración de fragmento para Spotify.
+4. Modalidad: Por turnos o Grupal.
+5. Participantes (se requieren al menos dos).
+6. Valores de puntuación.
+7. Filtros y tamaño del repertorio cuando se utiliza el catálogo local.
+
+### 4.2 Etapas de juego
+
+**Canción:** presenta la pista o el reproductor. En Sin Spotify se muestran artista y título y el año oculto como `????`. En Spotify se presenta el reproductor sin revelar los metadatos de la canción.
+
+**Formulario:** en modo por turnos permite introducir la respuesta del participante. En modo grupal aparece después de revelar la solución y permite introducir las respuestas de todos.
+
+**Revelación:** presenta artista, título, año y carátula cuando están disponibles. El año se muestra en un campo numérico editable. El usuario puede corregirlo si la fecha del catálogo o de Spotify no corresponde al año de publicación que se desea considerar correcto.
+
+**Resultados:** muestra la puntuación de la ronda o del turno. En el modo por turnos se puede aceptar manualmente artista y título y se recalcula la puntuación correspondiente.
+
+**Clasificación:** muestra los puntos acumulados de todos los participantes y un histórico de rondas plegable. Desde aquí se pasa directamente a la siguiente canción.
+
+Al terminar el repertorio se presenta la clasificación final.
+
+## 5. Año correcto y corrección manual
+
+El año de referencia para puntuar es el valor vigente en el campo editable de la pantalla de revelación (`answerYear`). Inicialmente se carga el año disponible en el registro de la canción. Si el usuario lo modifica, la aplicación valida que sea un número entero entre 1800 y 2100 y actualiza el año de la canción en curso.
+
+La corrección se aplica a los cálculos posteriores de esa ronda:
+- puntuación por proximidad del año;
+- detección de año exacto;
+- bonus por acertar simultáneamente artista, título y año.
+
+Por tanto, el año corregido sustituye al año inicial como dato correcto de esa canción para el cálculo de resultados. No se modifica automáticamente el catálogo original ni se sincroniza la corrección con Spotify. El botón de búsqueda del año abre una búsqueda web orientativa; el usuario debe verificar la fuente y decidir qué año introducir.
+
+## 6. Sistema de puntuación
+
+Los valores son configurables antes de iniciar la partida:
+
+- `PA`: puntos por artista correcto.
+- `PT`: puntos por título correcto.
+- `Y`: puntos por año exacto.
+- `S1`: primera sustracción por desviación de un año.
+- `Sn`: sustracción por cada año adicional de desviación.
+- `B`: bonus por acertar artista, título y año.
+
+Para una respuesta de año con diferencia absoluta `d` respecto al año correcto:
+
+- Si `d = 0`: `Y`.
+- Si `d = 1`: `Y - S1`.
+- Si `d >= 2`: `Y - S1 - (d - 1) × Sn`.
+
+La puntuación de año puede ser negativa; no se aplica un suelo de cero.
+
+En Spotify, la puntuación total es la suma de artista, título, año y bonus cuando corresponda. El bonus se concede cuando artista y título están aceptados y el año introducido coincide exactamente con el año correcto vigente. En Sin Spotify solo se puntúa el año.
+
+En modo por turnos, la aceptación manual de artista o título actualiza el total de la ronda y la clasificación acumulada. En modo grupal, artista y título se marcan como acertados durante la introducción de respuestas.
+
+## 7. Clasificación e histórico
+
+La clasificación acumulada ordena a los participantes por puntos totales. El histórico de rondas se mantiene plegado para no ocupar espacio y permite consultar el resumen de cada ronda. Los resultados individuales muestran el desglose de categorías cuando está disponible.
+
+## 8. Guardado y recuperación
+
+La aplicación guarda automáticamente la partida en el almacenamiento local del navegador (`localStorage`). Se conservan, entre otros datos, participantes, modalidad, fuente, configuración de puntuación, mazo pendiente, canción actual, ronda, turno, clasificación, histórico, etapa, respuestas y configuración del fragmento.
+
+La opción **Seguir partida** recupera la partida guardada y la etapa registrada. La sesión de Spotify puede requerir reconexión si el token ha caducado o el reproductor no está disponible. Al finalizar la partida se elimina el guardado activo.
+
+El guardado es local al navegador/dispositivo; no es una sincronización en la nube ni una copia de seguridad entre dispositivos.
+
+## 9. PWA, publicación y estructura
+
+La aplicación se distribuye como PWA, con manifiesto y service worker para la instalación y caché de recursos. Se publica en GitHub Pages:
+
+- `https://carraguer.github.io/music-quiz/`
+- Repositorio: `https://github.com/carraguer/music-quiz`
+
+Archivos principales:
+- `index.html`: estructura de pantallas y controles.
+- `styles.css`: presentación adaptable.
+- `app.js`: lógica de juego, Spotify, puntuación y guardado.
+- `sw.js`: caché y actualización de recursos.
+- `manifest.webmanifest`: metadatos de instalación PWA.
+- `catalog-seed.json`: datos iniciales del catálogo local.
+- `icon.svg`: icono de la aplicación.
+
+Para publicar una versión, se sustituyen los archivos de la carpeta de la aplicación en la raíz del repositorio y se confirma el cambio en GitHub. La versión de caché del service worker y las referencias versionadas a los recursos deben mantenerse alineadas con la versión de la aplicación.
+
+## 10. Límites y aspectos que requieren validación
+
+- La calidad y exhaustividad del catálogo local dependen de sus registros y metadatos; no se debe asumir que todas las canciones o años están verificados.
+- La búsqueda por filtros en Spotify depende de los datos disponibles para cada criterio y del acceso que permita la API.
+- La posición destacada no equivale necesariamente al estribillo.
+- La reproducción real depende de Spotify, de los permisos, del estado de la sesión, de la cuenta Premium y de que el dispositivo esté listo.
+- El guardado local no sincroniza partidas entre navegadores o dispositivos.
+- La corrección del año se aplica a la canción de la partida en curso, no al catálogo persistente.
+- La validación estática de JavaScript y del ZIP no sustituye una prueba integral en navegador, móvil ni una prueba real de Spotify.
+
+---
+
+**Historial resumido de evolución incluido en esta versión:** la aplicación ha incorporado progresivamente modalidades grupal y por turnos, reproducción Spotify, fragmentos configurables, controles de reproducción, navegación entre etapas, guardado y recuperación de partidas, búsqueda orientativa del año original y edición manual del año correcto en la revelación. Este documento describe el comportamiento consolidado de la versión 1.14.0; no es un registro de cambios de cada versión histórica.

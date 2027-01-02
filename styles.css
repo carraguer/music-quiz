@@ -79,3 +79,8 @@ html,body{height:100%;min-height:0}body:has(.game-view.active){overflow:hidden}b
 .answer-result-line .manual-accept{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;color:var(--muted)}
 .answer-result-line.total{border:0;font-size:16px}
 @media(max-width:520px){.answer-result-line{grid-template-columns:1fr auto;gap:5px}.answer-result-line>span:nth-child(2){grid-column:1/2}.answer-result-line .manual-accept{grid-column:1/2}.answer-result-line>b{grid-column:2;grid-row:1/3}}
+
+/* v1.12.0: pantalla inicial */
+.home-actions{display:grid;gap:12px;max-width:520px;margin:26px auto}
+.home-actions .btn{width:100%}
+.home-actions .btn:disabled{opacity:.42;cursor:not-allowed}

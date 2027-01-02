@@ -1,0 +1,5 @@
+MUSIC QUIZ v1.14.0
+
+- El año de la canción se puede editar directamente en la pantalla de revelación.
+- El año corregido se guarda con la partida y pasa a ser el dato correcto para el cálculo de puntos y del bonus por año exacto.
+- La corrección afecta tanto al modo grupal como al modo por turnos.
